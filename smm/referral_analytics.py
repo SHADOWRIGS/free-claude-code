@@ -1,8 +1,9 @@
 """Referral analytics — simulated UTM performance reports.
 
 Generates campaign-level analytics for each product vertical
-(courses + AliExpress gadgets) across all platforms. Reports
-include clicks, conversions, revenue, and ROI by UTM source.
+(courses + AliExpress gadgets) across all 5 platforms
+(Instagram, TikTok, YouTube, VK, Telegram). Reports include
+clicks, conversions, revenue, and ROI by UTM source.
 """
 
 from __future__ import annotations
@@ -45,7 +46,7 @@ PRODUCTS: list[dict[str, str]] = [
     },
 ]
 
-PLATFORMS = ("instagram", "tiktok", "youtube")
+PLATFORMS = ("instagram", "tiktok", "youtube", "vk", "telegram")
 
 UTM_CAMPAIGNS = ("organic", "stories", "reels", "bio_link", "cross_promo", "email")
 
@@ -81,6 +82,8 @@ def generate_campaign_metrics(
                     "instagram": 0.035,
                     "tiktok": 0.045,
                     "youtube": 0.025,
+                    "vk": 0.030,
+                    "telegram": 0.055,
                 }[platform]
                 ctr = ctr_base * rng.uniform(0.6, 1.8)
                 clicks = max(1, int(impressions * ctr))

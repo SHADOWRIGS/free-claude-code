@@ -89,7 +89,7 @@ ANGLE_PAIRS: dict[str, list[tuple[str, str]]] = {
     ],
 }
 
-PLATFORMS = ("instagram", "tiktok", "youtube")
+PLATFORMS = ("instagram", "tiktok", "youtube", "vk", "telegram")
 
 
 @dataclass(frozen=True, slots=True)
@@ -139,6 +139,8 @@ def _make_hypothesis(a: str, b: str, platform: str) -> str:
         "instagram": "охват и сохранения",
         "tiktok": "просмотры и шеры",
         "youtube": "CTR и удержание",
+        "vk": "репосты и комментарии",
+        "telegram": "просмотры и реакции",
     }.get(platform, "вовлечённость")
     return f"Вариант B даст больше {metric}, чем A, за счёт более провокационной формулировки"
 

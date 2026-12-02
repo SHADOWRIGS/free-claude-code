@@ -2876,7 +2876,7 @@ class TestReferralAnalytics:
         from smm.referral_analytics import generate_campaign_metrics
 
         metrics = generate_campaign_metrics(seed=42)
-        assert len(metrics) == 5 * 3 * 6  # 5 products * 3 platforms * 6 campaigns
+        assert len(metrics) == 5 * 5 * 6  # 5 products * 5 platforms * 6 campaigns
 
     def test_deterministic(self) -> None:
         from smm.referral_analytics import generate_campaign_metrics
@@ -2905,7 +2905,8 @@ class TestReferralAnalytics:
         assert len(summaries) == 5
         assert all(s.total_impressions > 0 for s in summaries)
         assert all(
-            s.best_platform in ("instagram", "tiktok", "youtube") for s in summaries
+            s.best_platform in ("instagram", "tiktok", "youtube", "vk", "telegram")
+            for s in summaries
         )
 
     def test_export_json(self, tmp_path: Path) -> None:
@@ -2917,7 +2918,7 @@ class TestReferralAnalytics:
         metrics = generate_campaign_metrics(seed=1)
         p = export_analytics_json(metrics, tmp_path / "analytics.json")
         data = json.loads(p.read_text(encoding="utf-8"))
-        assert len(data) == 90
+        assert len(data) == 150
         assert "product_id" in data[0]
 
     def test_export_txt(self, tmp_path: Path) -> None:
@@ -2937,7 +2938,7 @@ class TestReferralAnalytics:
 
         metrics = generate_campaign_metrics(seed=1)
         summary = analytics_summary(metrics)
-        assert "90 кампаний" in summary
+        assert "150 кампаний" in summary
         assert "ROAS" in summary
 
     def test_empty_summary(self) -> None:
@@ -2958,7 +2959,7 @@ class TestTopicABTest:
         from smm.topic_ab_test import generate_ab_topics
 
         pairs = generate_ab_topics(seed=42)
-        assert len(pairs) == 5 * 3 * 5  # 5 pillars * 3 platforms * 5 pairs each
+        assert len(pairs) == 5 * 5 * 5  # 5 pillars * 5 platforms * 5 pairs each
 
     def test_deterministic(self) -> None:
         from smm.topic_ab_test import generate_ab_topics
@@ -2972,7 +2973,7 @@ class TestTopicABTest:
 
         pairs = generate_ab_topics(pillar="Machine Learning & AI", seed=1)
         assert all(p.pillar == "Machine Learning & AI" for p in pairs)
-        assert len(pairs) == 15
+        assert len(pairs) == 25
 
     def test_filter_by_platform(self) -> None:
         from smm.topic_ab_test import generate_ab_topics
@@ -2997,7 +2998,7 @@ class TestTopicABTest:
         pairs = generate_ab_topics(seed=1)
         p = export_ab_topics_json(pairs, tmp_path / "topic_ab.json")
         data = json.loads(p.read_text(encoding="utf-8"))
-        assert len(data) == 75
+        assert len(data) == 125
         assert "variant_a" in data[0]
 
     def test_export_txt(self, tmp_path: Path) -> None:
@@ -3013,7 +3014,7 @@ class TestTopicABTest:
 
         pairs = generate_ab_topics(seed=1)
         summary = ab_topics_summary(pairs)
-        assert "75 пар" in summary
+        assert "125 пар" in summary
 
     def test_empty_summary(self) -> None:
         from smm.topic_ab_test import ab_topics_summary
