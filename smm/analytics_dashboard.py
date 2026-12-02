@@ -1,6 +1,7 @@
 """Analytics dashboard data — KPI tracking, ROI reports, growth metrics.
 
-Generates structured analytics data for:
+Generates structured analytics data for all 5 platforms
+(Instagram, TikTok, YouTube, VK, Telegram):
 - Weekly/monthly KPI snapshots (followers, engagement, conversions)
 - ROI per pillar and per platform
 - Growth rate projections
@@ -14,7 +15,7 @@ import random
 from dataclasses import dataclass
 from pathlib import Path
 
-PLATFORMS: tuple[str, ...] = ("instagram", "tiktok", "youtube")
+PLATFORMS: tuple[str, ...] = ("instagram", "tiktok", "youtube", "vk", "telegram")
 PILLARS: tuple[str, ...] = (
     "Cyber Security & Ethical Hacking",
     "Blue Team / Defensive Security",

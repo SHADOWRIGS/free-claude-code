@@ -3708,9 +3708,9 @@ class TestAnalyticsDashboard:
         from smm.analytics_dashboard import generate_analytics_dashboard
 
         d = generate_analytics_dashboard(seed=42)
-        assert len(d.kpis) == 12
+        assert len(d.kpis) == 20
         assert len(d.pillar_roi) == 5
-        assert len(d.growth) == 3
+        assert len(d.growth) == 5
 
     def test_kpi_snapshots_deterministic(self) -> None:
         from smm.analytics_dashboard import generate_kpi_snapshots
@@ -3724,7 +3724,7 @@ class TestAnalyticsDashboard:
 
         kpis = generate_kpi_snapshots(seed=1)
         platforms = {k.platform for k in kpis}
-        assert platforms == {"instagram", "tiktok", "youtube"}
+        assert platforms == {"instagram", "tiktok", "youtube", "vk", "telegram"}
 
     def test_pillar_roi_covers_all(self) -> None:
         from smm.analytics_dashboard import generate_pillar_roi
@@ -3737,7 +3737,7 @@ class TestAnalyticsDashboard:
         from smm.analytics_dashboard import generate_growth_projections
 
         projections = generate_growth_projections(seed=1)
-        assert len(projections) == 3
+        assert len(projections) == 5
         for g in projections:
             assert (
                 g.projected_12m > g.projected_6m > g.projected_3m > g.current_followers
@@ -3753,9 +3753,9 @@ class TestAnalyticsDashboard:
         p = export_analytics_dashboard_json(d, tmp_path / "dash.json")
         assert p.exists()
         data = json.loads(p.read_text(encoding="utf-8"))
-        assert len(data["kpis"]) == 12
+        assert len(data["kpis"]) == 20
         assert len(data["pillar_roi"]) == 5
-        assert len(data["growth_projections"]) == 3
+        assert len(data["growth_projections"]) == 5
 
     def test_export_txt(self, tmp_path: Path) -> None:
         from smm.analytics_dashboard import (
@@ -3778,7 +3778,7 @@ class TestAnalyticsDashboard:
 
         d = generate_analytics_dashboard(seed=42)
         s = analytics_dashboard_summary(d)
-        assert "12 KPI" in s
+        assert "20 KPI" in s
         assert "5 направлений" in s
         assert "ROI" in s
 
