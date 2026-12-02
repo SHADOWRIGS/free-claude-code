@@ -1894,9 +1894,9 @@ class TestPostingScheduleOptimizer:
         from smm.posting_schedule_optimizer import recommend_schedule
 
         recs = recommend_schedule(start=date(2026, 1, 5), days=7)
-        assert len(recs) == 7 * 3
+        assert len(recs) == 7 * 5
         platforms = {r.platform for r in recs}
-        assert platforms == {"instagram", "tiktok", "youtube"}
+        assert platforms == {"instagram", "tiktok", "youtube", "vk", "telegram"}
 
     def test_optimize_existing_posts(self) -> None:
         from smm.posting_schedule_optimizer import optimize_existing_posts

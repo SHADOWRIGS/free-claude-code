@@ -2,7 +2,7 @@
 
 Standalone tool that uses the free-claude-code proxy (or any Anthropic-
 compatible endpoint) to generate, format, and schedule social-media
-content for Instagram, TikTok, and YouTube.
+content for Instagram, TikTok, YouTube, VK, and Telegram.
 """
 
 from smm.analytics import WeeklyReport, create_tracking_template

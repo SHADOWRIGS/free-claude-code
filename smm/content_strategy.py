@@ -43,6 +43,18 @@ FORMAT_DISTRIBUTION: dict[str, dict[str, float]] = {
         "tutorial": 0.20,
         "livestream": 0.10,
     },
+    "vk": {
+        "post": 0.35,
+        "clip": 0.25,
+        "story": 0.20,
+        "article": 0.20,
+    },
+    "telegram": {
+        "text_post": 0.30,
+        "media_post": 0.30,
+        "poll": 0.20,
+        "quiz": 0.20,
+    },
 }
 
 GROWTH_TARGETS: dict[str, dict[str, float]] = {

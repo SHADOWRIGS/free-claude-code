@@ -10,6 +10,8 @@ class Platform(enum.StrEnum):
     INSTAGRAM = "instagram"
     TIKTOK = "tiktok"
     YOUTUBE = "youtube"
+    VK = "vk"
+    TELEGRAM = "telegram"
 
 
 @dataclass(frozen=True, slots=True)
@@ -42,5 +44,19 @@ PLATFORM_SPECS: dict[Platform, PlatformSpec] = {
         hashtag_range=(3, 15),
         posting_times=["11:00", "16:00", "22:00"],
         formats=["shorts", "full_video", "community_post"],
+    ),
+    Platform.VK: PlatformSpec(
+        name="VK",
+        max_caption_length=15895,
+        hashtag_range=(5, 15),
+        posting_times=["09:00", "13:00", "19:00"],
+        formats=["post", "clip", "story", "article"],
+    ),
+    Platform.TELEGRAM: PlatformSpec(
+        name="Telegram",
+        max_caption_length=4096,
+        hashtag_range=(3, 8),
+        posting_times=["08:00", "12:00", "18:00"],
+        formats=["text_post", "media_post", "poll", "quiz"],
     ),
 }

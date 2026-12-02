@@ -73,6 +73,8 @@ FORMATS_BY_PLATFORM: dict[Platform, list[str]] = {
     Platform.INSTAGRAM: ["reels", "carousel", "stories", "static_post"],
     Platform.TIKTOK: ["short_video", "short_video", "short_video", "duet"],
     Platform.YOUTUBE: ["shorts", "shorts", "full_video", "shorts"],
+    Platform.VK: ["post", "clip", "story", "article"],
+    Platform.TELEGRAM: ["text_post", "media_post", "poll", "quiz"],
 }
 
 
@@ -133,13 +135,25 @@ def _referral_url(pillar: ContentPillar, platform: Platform) -> str:
     return ""
 
 
+DEFAULT_PLATFORMS: tuple[Platform, ...] = (
+    Platform.INSTAGRAM,
+    Platform.TIKTOK,
+    Platform.YOUTUBE,
+)
+
+ALL_PLATFORMS: tuple[Platform, ...] = tuple(Platform)
+
+
 def generate_week_plan(
     start: date | None = None,
     days: int = 7,
     seed: int | None = None,
+    platforms: tuple[Platform, ...] | list[Platform] | None = None,
 ) -> list[PostSlot]:
     if seed is not None:
         random.seed(seed)
+
+    active_platforms = platforms if platforms is not None else DEFAULT_PLATFORMS
 
     start = start or date.today()
     slots: list[PostSlot] = []
@@ -153,7 +167,7 @@ def generate_week_plan(
     for day_offset in range(days):
         current_date = start + timedelta(days=day_offset)
 
-        for platform in Platform:
+        for platform in active_platforms:
             spec = PLATFORM_SPECS[platform]
             formats = FORMATS_BY_PLATFORM[platform]
 
