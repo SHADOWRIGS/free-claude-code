@@ -160,7 +160,7 @@
 | Диспетчер уведомлений (каналы, маршрутизация, шаблоны, эскалация) | Готово | `smm/notification_dispatcher.py` |
 | CLI (91 команда) | Готово | `smm/cli.py` |
 | Тесты | 699 passed | `tests/test_smm.py` |
-| Платформы (Telegram, VK) | В планах | `smm/platforms.py` |
+| Платформы VK + Telegram (пакетиров., расписание, стратегия) | Готово | `smm/platforms.py`, `smm/distributor.py` |
 | Интеграция постинга (API) | Ожидает | — |
 | Реальные URL/ключи | Ожидает | — |
 
