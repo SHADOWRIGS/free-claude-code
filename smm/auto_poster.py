@@ -1,9 +1,9 @@
 """Auto-posting configuration and queue manager.
 
-Defines posting profiles for each platform (Instagram, TikTok, YouTube),
-queue management for scheduled posts, and retry/error handling config.
-Generates ready-to-use posting configs that plug into Buffer, Later,
-or direct platform APIs.
+Defines posting profiles for each platform (Instagram, TikTok, YouTube,
+VK, Telegram), queue management for scheduled posts, and retry/error
+handling config. Generates ready-to-use posting configs that plug into
+Buffer, Later, SMMPlanner, or direct platform APIs.
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from datetime import time
 from pathlib import Path
 
-PLATFORMS: tuple[str, ...] = ("instagram", "tiktok", "youtube")
+PLATFORMS: tuple[str, ...] = ("instagram", "tiktok", "youtube", "vk", "telegram")
 
 POSTING_WINDOWS: dict[str, list[dict[str, str]]] = {
     "instagram": [
@@ -30,6 +30,16 @@ POSTING_WINDOWS: dict[str, list[dict[str, str]]] = {
         {"slot": "morning", "time": "10:00", "label": "Утро — подписчики онлайн"},
         {"slot": "afternoon", "time": "14:00", "label": "День — алгоритм активен"},
         {"slot": "evening", "time": "18:00", "label": "Вечер — прайм-тайм"},
+    ],
+    "vk": [
+        {"slot": "morning", "time": "09:00", "label": "Утро — активность сообщества"},
+        {"slot": "afternoon", "time": "13:00", "label": "Обед — пик просмотров"},
+        {"slot": "evening", "time": "19:00", "label": "Вечер — максимум охвата"},
+    ],
+    "telegram": [
+        {"slot": "morning", "time": "08:00", "label": "Утро — читают за завтраком"},
+        {"slot": "afternoon", "time": "12:00", "label": "Обед — пик активности"},
+        {"slot": "evening", "time": "18:00", "label": "Вечер — основной трафик"},
     ],
 }
 
@@ -74,6 +84,30 @@ API_PROFILES: dict[str, dict[str, str]] = {
         "env_var": "YOUTUBE_API_KEY",
         "description": "Загрузка видео и управление каналом.",
     },
+    "vk_api": {
+        "name": "VK API",
+        "api_base": "https://api.vk.com/method",
+        "auth_type": "service_token",
+        "docs_url": "https://dev.vk.com/api/wall",
+        "env_var": "VK_ACCESS_TOKEN",
+        "description": "Публикация в сообщество VK: посты, клипы, сторис.",
+    },
+    "telegram_bot": {
+        "name": "Telegram Bot API",
+        "api_base": "https://api.telegram.org",
+        "auth_type": "bot_token",
+        "docs_url": "https://core.telegram.org/bots/api",
+        "env_var": "TELEGRAM_BOT_TOKEN",
+        "description": "Публикация в Telegram-канал через бот.",
+    },
+    "smmplanner": {
+        "name": "SMMPlanner",
+        "api_base": "https://smmplanner.com/api/v2",
+        "auth_type": "api_key",
+        "docs_url": "https://smmplanner.com/api",
+        "env_var": "SMMPLANNER_API_KEY",
+        "description": "Кросс-платформенный планировщик для РФ. VK, Telegram, YouTube, TikTok.",
+    },
 }
 
 RETRY_POLICY: dict[str, int | float] = {
@@ -87,6 +121,8 @@ RATE_LIMITS: dict[str, dict[str, int]] = {
     "instagram": {"posts_per_day": 25, "stories_per_day": 100, "reels_per_day": 10},
     "tiktok": {"posts_per_day": 50, "max_video_length_sec": 600},
     "youtube": {"uploads_per_day": 50, "max_video_length_sec": 43200},
+    "vk": {"posts_per_day": 50, "stories_per_day": 10, "clips_per_day": 20},
+    "telegram": {"messages_per_minute": 20, "messages_per_day": 1000},
 }
 
 
@@ -221,8 +257,7 @@ def export_auto_poster_txt(config: AutoPosterConfig, path: Path) -> Path:
     lines.append("🕐 РАСПИСАНИЕ ПУБЛИКАЦИЙ")
     lines.append("━" * 50)
     lines.extend(
-        f"  {s.platform:<12} {s.slot:<12} "
-        f"{s.post_time.strftime('%H:%M')}  {s.label}"
+        f"  {s.platform:<12} {s.slot:<12} {s.post_time.strftime('%H:%M')}  {s.label}"
         for s in config.slots
     )
 

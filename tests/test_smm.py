@@ -3629,8 +3629,8 @@ class TestAutoPoster:
         from smm.auto_poster import generate_auto_poster_config
 
         config = generate_auto_poster_config()
-        assert len(config.profiles) == 5
-        assert len(config.slots) == 9
+        assert len(config.profiles) == 8
+        assert len(config.slots) == 15
         assert config.queue_size == 63
 
     def test_posting_slots_cover_platforms(self) -> None:
@@ -3638,7 +3638,7 @@ class TestAutoPoster:
 
         slots = generate_posting_slots()
         platforms = {s.platform for s in slots}
-        assert platforms == {"instagram", "tiktok", "youtube"}
+        assert platforms == {"instagram", "tiktok", "youtube", "vk", "telegram"}
         assert all(s.post_time is not None for s in slots)
 
     def test_api_profiles_fields(self) -> None:
@@ -3672,8 +3672,8 @@ class TestAutoPoster:
         p = export_auto_poster_json(config, tmp_path / "ap.json")
         assert p.exists()
         data = json.loads(p.read_text(encoding="utf-8"))
-        assert len(data["profiles"]) == 5
-        assert len(data["posting_slots"]) == 9
+        assert len(data["profiles"]) == 8
+        assert len(data["posting_slots"]) == 15
 
     def test_export_txt(self, tmp_path: Path) -> None:
         from smm.auto_poster import export_auto_poster_txt, generate_auto_poster_config
@@ -3690,15 +3690,15 @@ class TestAutoPoster:
 
         config = generate_auto_poster_config()
         summary = auto_poster_summary(config)
-        assert "5 API-профилей" in summary
-        assert "9 слотов" in summary
+        assert "8 API-профилей" in summary
+        assert "15 слотов" in summary
         assert "63 постов" in summary
 
     def test_three_slots_per_platform(self) -> None:
         from smm.auto_poster import generate_posting_slots
 
         slots = generate_posting_slots()
-        for platform in ("instagram", "tiktok", "youtube"):
+        for platform in ("instagram", "tiktok", "youtube", "vk", "telegram"):
             count = sum(1 for s in slots if s.platform == platform)
             assert count == 3
 
