@@ -25,6 +25,7 @@ from smm.content_bank import (
     HOOKS_EXTENDED,
 )
 from smm.content_pillars import ContentPillar
+from smm.platforms import Platform
 from smm.post_generator import PostSlot, generate_week_plan
 
 CAPTION_TEMPLATES_COURSE: list[str] = [
@@ -350,8 +351,9 @@ def generate_ready_posts(
     days: int = 7,
     seed: int | None = None,
     start: date | None = None,
+    platforms: tuple[Platform, ...] | list[Platform] | None = None,
 ) -> list[ReadyPost]:
-    plan = generate_week_plan(start=start, days=days, seed=seed)
+    plan = generate_week_plan(start=start, days=days, seed=seed, platforms=platforms)
     if seed is not None:
         random.seed(seed + 1000)
 

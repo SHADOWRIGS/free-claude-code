@@ -155,9 +155,11 @@ async def cmd_write(args: argparse.Namespace) -> None:
 
 def cmd_distribute(args: argparse.Namespace) -> None:
     from smm.distributor import build_distribution
+    from smm.post_generator import ALL_PLATFORMS
 
     _ensure_data_dir()
-    dist = build_distribution(days=args.days, seed=args.seed)
+    platforms = ALL_PLATFORMS if getattr(args, "all_platforms", False) else None
+    dist = build_distribution(days=args.days, seed=args.seed, platforms=platforms)
     out_dir = DATA_DIR / "packages"
     paths = dist.export_all(out_dir)
     print(dist.summary())
@@ -205,6 +207,7 @@ def cmd_landing(args: argparse.Namespace) -> None:
 
 
 def cmd_batch(args: argparse.Namespace) -> None:
+    from smm.post_generator import ALL_PLATFORMS
     from smm.ready_posts import (
         batch_summary,
         export_buffer_csv,
@@ -214,7 +217,8 @@ def cmd_batch(args: argparse.Namespace) -> None:
     )
 
     _ensure_data_dir()
-    posts = generate_ready_posts(days=args.days, seed=args.seed)
+    platforms = ALL_PLATFORMS if getattr(args, "all_platforms", False) else None
+    posts = generate_ready_posts(days=args.days, seed=args.seed, platforms=platforms)
     print(batch_summary(posts))
 
     batch_dir = DATA_DIR / "batch"
@@ -1497,11 +1501,15 @@ def cmd_ab_test(args: argparse.Namespace) -> None:
 
 
 def cmd_week_pack(args: argparse.Namespace) -> None:
+    from smm.post_generator import ALL_PLATFORMS
     from smm.week_pack import generate_week_pack
 
     _ensure_data_dir()
     out = Path(args.output) if args.output else None
-    paths = generate_week_pack(days=args.days, seed=args.seed, out_dir=out)
+    platforms = ALL_PLATFORMS if args.all_platforms else None
+    paths = generate_week_pack(
+        days=args.days, seed=args.seed, out_dir=out, platforms=platforms
+    )
     print(f"Недельный пакет контента сгенерирован ({len(paths)} файлов):\n")
     for name, path in sorted(paths.items()):
         print(f"  {name}: {path}")
@@ -1903,6 +1911,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_dist.add_argument("--days", type=int, default=7)
     p_dist.add_argument("--seed", type=int, default=None)
+    p_dist.add_argument(
+        "--all-platforms",
+        action="store_true",
+        help="Include VK and Telegram (default: Instagram, TikTok, YouTube)",
+    )
 
     p_prev = sub.add_parser("preview", help="Generate visual HTML preview of posts")
     p_prev.add_argument("--days", type=int, default=7)
@@ -1930,6 +1943,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--format",
         choices=["json", "csv", "markdown", "all"],
         default="all",
+    )
+    p_batch.add_argument(
+        "--all-platforms",
+        action="store_true",
+        help="Include VK and Telegram (default: Instagram, TikTok, YouTube)",
     )
 
     p_sexp = sub.add_parser(
@@ -1975,6 +1993,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_wp.add_argument("--days", type=int, default=7)
     p_wp.add_argument("--seed", type=int, default=None)
     p_wp.add_argument("--output", default="")
+    p_wp.add_argument(
+        "--all-platforms",
+        action="store_true",
+        help="Include VK and Telegram (default: Instagram, TikTok, YouTube)",
+    )
 
     p_ab = sub.add_parser("ab-test", help="Generate A/B caption variants for testing")
     p_ab.add_argument("--days", type=int, default=7)

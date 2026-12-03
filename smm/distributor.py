@@ -341,6 +341,10 @@ class WeeklyDistribution:
         return "\n".join(lines)
 
 
-def build_distribution(days: int = 7, seed: int | None = None) -> WeeklyDistribution:
-    plan = generate_week_plan(days=days, seed=seed)
+def build_distribution(
+    days: int = 7,
+    seed: int | None = None,
+    platforms: tuple[Platform, ...] | list[Platform] | None = None,
+) -> WeeklyDistribution:
+    plan = generate_week_plan(days=days, seed=seed, platforms=platforms)
     return WeeklyDistribution.from_plan(plan)

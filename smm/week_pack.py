@@ -93,6 +93,7 @@ from smm.lead_magnet import (
     export_lead_magnets_txt,
     generate_lead_magnets,
 )
+from smm.platforms import Platform
 from smm.ready_posts import (
     ReadyPost,
     batch_summary,
@@ -144,12 +145,13 @@ def generate_week_pack(
     seed: int | None = None,
     start: date | None = None,
     out_dir: Path | None = None,
+    platforms: tuple[Platform, ...] | list[Platform] | None = None,
 ) -> dict[str, Path]:
     if out_dir is None:
         out_dir = Path("smm_data") / "week_pack"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    posts = generate_ready_posts(days=days, seed=seed, start=start)
+    posts = generate_ready_posts(days=days, seed=seed, start=start, platforms=platforms)
 
     paths: dict[str, Path] = {}
 
