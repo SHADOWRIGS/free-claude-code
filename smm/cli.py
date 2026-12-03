@@ -1335,6 +1335,14 @@ def cmd_pipeline(args: argparse.Namespace) -> None:
         print(f"TXT: {pl_dir / 'pipeline.txt'}")
 
 
+def cmd_daily(args: argparse.Namespace) -> None:
+    from smm.daily_runner import run_daily
+
+    out_dir = Path(args.out_dir) if args.out_dir else None
+    report = run_daily(seed=args.seed, out_dir=out_dir)
+    print(report.summary_text())
+
+
 def cmd_social_proof(args: argparse.Namespace) -> None:
     from smm.social_proof import (
         export_social_proof_json,
@@ -2394,6 +2402,18 @@ def build_parser() -> argparse.ArgumentParser:
         help="Notification dispatcher (channels, routing, templates, escalation)",
     )
     p_notif.add_argument("--format", choices=["json", "txt", "all"], default="all")
+
+    p_daily = sub.add_parser(
+        "daily",
+        help="Generate today's content package for all 5 platforms",
+    )
+    p_daily.add_argument("--seed", type=int, default=None)
+    p_daily.add_argument(
+        "--out-dir",
+        type=str,
+        default=None,
+        help="Output directory (default: smm_data/daily/YYYY-MM-DD)",
+    )
 
     return parser
 

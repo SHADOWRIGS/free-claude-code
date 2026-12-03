@@ -1,0 +1,190 @@
+"""Daily content runner — generates today's posts for all platforms.
+
+Orchestrates the full pipeline for a single day:
+1. Generate posts via content pipeline (enrich, score, CTA, testimonials)
+2. Build platform-specific distribution packages
+3. Export everything to ready-to-post JSON + human-readable summary
+4. Return a structured report for dashboards and notifications
+
+This is the operational heart of the SMM system — run it daily
+to get copy-paste-ready content for Instagram, TikTok, YouTube, VK, Telegram.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import asdict, dataclass
+from datetime import UTC, date, datetime
+from pathlib import Path
+
+from smm.content_pipeline import EnrichedPost, PipelineResult, run_pipeline
+from smm.distributor import WeeklyDistribution, build_distribution
+from smm.post_generator import ALL_PLATFORMS
+
+
+@dataclass(frozen=True, slots=True)
+class PlatformDelivery:
+    platform: str
+    post_count: int
+    top_topic: str
+    avg_score: float
+    time_slots: list[str]
+
+
+@dataclass(slots=True)
+class DailyReport:
+    run_date: date
+    run_ts: str
+    total_posts: int
+    platforms: list[PlatformDelivery]
+    avg_score: float
+    top_post_topic: str
+    top_post_platform: str
+    top_post_score: int
+    by_pillar: dict[str, int]
+    by_stage: dict[str, int]
+    export_dir: str
+    files_created: list[str]
+
+    def summary_text(self) -> str:
+        lines = [
+            f"{'=' * 55}",
+            f"  ЕЖЕДНЕВНЫЙ КОНТЕНТ-ПАКЕТ — {self.run_date.isoformat()}",
+            f"{'=' * 55}",
+            f"  Запуск: {self.run_ts}",
+            f"  Всего постов: {self.total_posts}",
+            f"  Средний скоринг: {self.avg_score:.1f}/100",
+            "",
+            "  ПЛАТФОРМЫ:",
+        ]
+        for pd in self.platforms:
+            lines.append(
+                f"    {pd.platform:12s} — {pd.post_count} постов, "
+                f"скоринг {pd.avg_score:.0f}, "
+                f"слоты: {', '.join(pd.time_slots)}"
+            )
+            lines.append(f"{'':16s}топ: {pd.top_topic}")
+
+        lines.append("\n  ЛУЧШИЙ ПОСТ:")
+        lines.append(
+            f"    [{self.top_post_score}/100] {self.top_post_platform} — "
+            f"{self.top_post_topic}"
+        )
+        lines.append("\n  НАПРАВЛЕНИЯ:")
+        for pil, cnt in sorted(self.by_pillar.items()):
+            lines.append(f"    {pil}: {cnt}")
+        lines.append("\n  ВОРОНКА:")
+        for stg, cnt in sorted(self.by_stage.items()):
+            lines.append(f"    {stg.upper()}: {cnt}")
+        lines.append(f"\n  ФАЙЛЫ ({len(self.files_created)}):")
+        lines.extend(f"    {f}" for f in self.files_created)
+        lines.append("=" * 55)
+        return "\n".join(lines)
+
+
+def _platform_delivery(enriched: list[EnrichedPost], platform: str) -> PlatformDelivery:
+    posts = [e for e in enriched if e.post.platform == platform]
+    if not posts:
+        return PlatformDelivery(
+            platform=platform,
+            post_count=0,
+            top_topic="",
+            avg_score=0.0,
+            time_slots=[],
+        )
+    avg = sum(e.score for e in posts) / len(posts)
+    top = max(posts, key=lambda e: e.score)
+    slots = sorted({e.post.time_slot for e in posts})
+    return PlatformDelivery(
+        platform=platform,
+        post_count=len(posts),
+        top_topic=top.post.topic,
+        avg_score=avg,
+        time_slots=slots,
+    )
+
+
+def run_daily(
+    seed: int | None = None,
+    out_dir: Path | None = None,
+) -> DailyReport:
+    today = date.today()
+    now_ts = datetime.now(tz=UTC).strftime("%Y-%m-%d %H:%M UTC")
+
+    if out_dir is None:
+        out_dir = Path("smm_data") / "daily" / today.isoformat()
+
+    effective_seed = seed if seed is not None else int(today.toordinal())
+
+    pipeline: PipelineResult = run_pipeline(
+        days=1, seed=effective_seed, start=today, platforms=ALL_PLATFORMS
+    )
+
+    dist: WeeklyDistribution = build_distribution(
+        days=1, seed=effective_seed, platforms=ALL_PLATFORMS
+    )
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    files_created: list[str] = []
+
+    dist_paths = dist.export_all(out_dir / "packages")
+    files_created.extend(str(path) for path in dist_paths.values())
+
+    pipeline_data = {
+        "run_date": today.isoformat(),
+        "total": pipeline.total,
+        "avg_score": round(pipeline.avg_score, 1),
+        "by_platform": pipeline.by_platform,
+        "by_pillar": pipeline.by_pillar,
+        "by_stage": pipeline.by_stage,
+        "posts": [
+            {
+                "day": e.post.day.isoformat(),
+                "platform": e.post.platform,
+                "pillar": e.post.pillar,
+                "topic": e.post.topic,
+                "time_slot": e.post.time_slot,
+                "score": e.score,
+                "funnel_stage": e.funnel_stage,
+                "cta": e.cta_short,
+                "caption": e.post.caption,
+                "hashtags": e.post.hashtags,
+            }
+            for e in pipeline.posts
+        ],
+    }
+    pipeline_path = out_dir / "pipeline.json"
+    pipeline_path.write_text(json.dumps(pipeline_data, ensure_ascii=False, indent=2))
+    files_created.append(str(pipeline_path))
+
+    platform_names = [p.value for p in ALL_PLATFORMS]
+    deliveries = [_platform_delivery(pipeline.posts, pname) for pname in platform_names]
+
+    top = pipeline.top_posts[0] if pipeline.top_posts else None
+
+    report = DailyReport(
+        run_date=today,
+        run_ts=now_ts,
+        total_posts=pipeline.total,
+        platforms=deliveries,
+        avg_score=pipeline.avg_score,
+        top_post_topic=top.post.topic if top else "",
+        top_post_platform=top.post.platform if top else "",
+        top_post_score=top.score if top else 0,
+        by_pillar=pipeline.by_pillar,
+        by_stage=pipeline.by_stage,
+        export_dir=str(out_dir),
+        files_created=files_created,
+    )
+
+    summary_path = out_dir / "daily_summary.txt"
+    summary_path.write_text(report.summary_text(), encoding="utf-8")
+    report.files_created.append(str(summary_path))
+
+    report_json_path = out_dir / "daily_report.json"
+    report_dict = asdict(report)
+    report_dict["run_date"] = report.run_date.isoformat()
+    report_json_path.write_text(json.dumps(report_dict, ensure_ascii=False, indent=2))
+    report.files_created.append(str(report_json_path))
+
+    return report

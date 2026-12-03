@@ -21,6 +21,7 @@ from pathlib import Path
 from smm.content_pillars import PILLARS
 from smm.content_scoring import generate_scored_batch
 from smm.cta_library import pick_cta
+from smm.platforms import Platform
 from smm.ready_posts import ReadyPost, generate_ready_posts
 from smm.social_proof import generate_testimonials
 
@@ -61,8 +62,9 @@ def run_pipeline(
     days: int = 7,
     seed: int | None = None,
     start: date | None = None,
+    platforms: tuple[Platform, ...] | list[Platform] | None = None,
 ) -> PipelineResult:
-    posts = generate_ready_posts(days=days, seed=seed, start=start)
+    posts = generate_ready_posts(days=days, seed=seed, start=start, platforms=platforms)
     scored = generate_scored_batch(count=len(posts), seed=seed)
 
     testimonials_by_pillar: dict[str, list[tuple[str, str]]] = {}

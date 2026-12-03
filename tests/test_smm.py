@@ -3300,6 +3300,71 @@ class TestContentPipeline:
         assert "скоринг" in summary
 
 
+class TestDailyRunner:
+    def test_run_daily(self, tmp_path: Path) -> None:
+        from smm.daily_runner import run_daily
+
+        report = run_daily(seed=42, out_dir=tmp_path / "daily")
+        assert report.total_posts == 15
+        assert len(report.platforms) == 5
+        assert report.avg_score > 0
+
+    def test_all_platforms_have_posts(self, tmp_path: Path) -> None:
+        from smm.daily_runner import run_daily
+
+        report = run_daily(seed=42, out_dir=tmp_path / "daily")
+        for pd in report.platforms:
+            assert pd.post_count == 3, f"{pd.platform} expected 3 posts"
+
+    def test_files_created(self, tmp_path: Path) -> None:
+        from smm.daily_runner import run_daily
+
+        report = run_daily(seed=42, out_dir=tmp_path / "daily")
+        assert len(report.files_created) >= 7
+        for f in report.files_created:
+            assert Path(f).exists()
+
+    def test_summary_text(self, tmp_path: Path) -> None:
+        from smm.daily_runner import run_daily
+
+        report = run_daily(seed=42, out_dir=tmp_path / "daily")
+        text = report.summary_text()
+        assert "ЕЖЕДНЕВНЫЙ КОНТЕНТ-ПАКЕТ" in text
+        assert "instagram" in text
+        assert "telegram" in text
+        assert "vk" in text
+
+    def test_pipeline_json_valid(self, tmp_path: Path) -> None:
+        from smm.daily_runner import run_daily
+
+        out = tmp_path / "daily"
+        run_daily(seed=42, out_dir=out)
+        data = json.loads((out / "pipeline.json").read_text())
+        assert data["total"] == 15
+        assert len(data["posts"]) == 15
+
+    def test_report_json_valid(self, tmp_path: Path) -> None:
+        from smm.daily_runner import run_daily
+
+        out = tmp_path / "daily"
+        run_daily(seed=42, out_dir=out)
+        data = json.loads((out / "daily_report.json").read_text())
+        assert data["total_posts"] == 15
+        assert data["run_date"] == str(date.today())
+
+    def test_distribution_packages(self, tmp_path: Path) -> None:
+        from smm.daily_runner import run_daily
+
+        out = tmp_path / "daily"
+        run_daily(seed=42, out_dir=out)
+        pkg_dir = out / "packages"
+        for name in ("instagram", "tiktok", "youtube", "vk", "telegram"):
+            pkg = pkg_dir / f"{name}_package.json"
+            assert pkg.exists(), f"Missing {name} package"
+            data = json.loads(pkg.read_text())
+            assert len(data) > 0
+
+
 class TestRetargetingGuide:
     def test_generate_pixel_events_all(self) -> None:
         from smm.retargeting_guide import generate_pixel_events
