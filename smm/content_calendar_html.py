@@ -26,6 +26,8 @@ PLATFORM_ICONS: dict[str, str] = {
     "instagram": "IG",
     "tiktok": "TT",
     "youtube": "YT",
+    "vk": "VK",
+    "telegram": "TG",
 }
 
 WEEKDAYS_RU = [

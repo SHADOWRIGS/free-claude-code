@@ -36,6 +36,20 @@ DAILY_SLOTS: list[dict[str, str]] = [
         "slot_3": "17:00 — Short (хук на следующее видео)",
         "timezone": "Europe/Moscow",
     },
+    {
+        "platform": "VK",
+        "slot_1": "09:00 — Клип (охват)",
+        "slot_2": "13:00 — Лонгрид/статья (ценность)",
+        "slot_3": "19:00 — Пост + опрос (вовлечение)",
+        "timezone": "Europe/Moscow",
+    },
+    {
+        "platform": "Telegram",
+        "slot_1": "08:30 — Утренний пост (новости/инсайт)",
+        "slot_2": "14:00 — Обучающий контент (туториал)",
+        "slot_3": "20:00 — Вечерний дайджест (подборка)",
+        "timezone": "Europe/Moscow",
+    },
 ]
 
 ROTATION_RULES: list[dict[str, str | int]] = [
@@ -160,9 +174,9 @@ BATCH_SETTINGS: dict[str, str | int] = {
     "default_days": 7,
     "max_days": 90,
     "posts_per_day_per_platform": 3,
-    "total_platforms": 3,
-    "total_daily_posts": 9,
-    "total_weekly_posts": 63,
+    "total_platforms": 5,
+    "total_daily_posts": 15,
+    "total_weekly_posts": 105,
     "output_formats": "JSON, TXT, iCal, Notion",
     "auto_hashtags": "yes",
     "auto_utm": "yes",

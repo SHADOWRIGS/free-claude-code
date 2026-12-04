@@ -5866,7 +5866,7 @@ class TestContentCalendarGen:
         from smm.content_calendar_gen import generate_content_calendar_gen
 
         cg = generate_content_calendar_gen()
-        assert len(cg.daily_slots) == 3
+        assert len(cg.daily_slots) == 5
         assert len(cg.rotation_rules) == 7
         assert len(cg.pillar_weights) == 5
         assert len(cg.holiday_overlays) == 6
@@ -5876,7 +5876,7 @@ class TestContentCalendarGen:
 
         cg = generate_content_calendar_gen()
         platforms = {ds.platform for ds in cg.daily_slots}
-        assert platforms == {"Instagram", "TikTok", "YouTube"}
+        assert platforms == {"Instagram", "TikTok", "YouTube", "VK", "Telegram"}
 
     def test_rotation_covers_week(self) -> None:
         from smm.content_calendar_gen import generate_content_calendar_gen
@@ -5896,8 +5896,8 @@ class TestContentCalendarGen:
         from smm.content_calendar_gen import generate_content_calendar_gen
 
         cg = generate_content_calendar_gen()
-        assert cg.batch_settings["total_weekly_posts"] == 63
-        assert cg.batch_settings["total_platforms"] == 3
+        assert cg.batch_settings["total_weekly_posts"] == 105
+        assert cg.batch_settings["total_platforms"] == 5
 
     def test_summary(self) -> None:
         from smm.content_calendar_gen import (
@@ -5907,7 +5907,7 @@ class TestContentCalendarGen:
 
         cg = generate_content_calendar_gen()
         s = calendar_gen_summary(cg)
-        assert "3 платформ" in s
+        assert "5 платформ" in s
         assert "7 дней" in s
 
     def test_export_json(self, tmp_path: Path) -> None:
@@ -5920,7 +5920,7 @@ class TestContentCalendarGen:
         p = export_calendar_gen_json(cg, tmp_path / "cal.json")
         assert p.exists()
         data = json.loads(p.read_text(encoding="utf-8"))
-        assert len(data["daily_slots"]) == 3
+        assert len(data["daily_slots"]) == 5
         assert len(data["rotation_rules"]) == 7
 
     def test_export_txt(self, tmp_path: Path) -> None:
