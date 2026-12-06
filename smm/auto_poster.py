@@ -199,7 +199,7 @@ def generate_auto_poster_config() -> AutoPosterConfig:
     return AutoPosterConfig(
         profiles=generate_api_profiles(),
         slots=generate_posting_slots(),
-        queue_size=63,
+        queue_size=len(PLATFORMS) * 3 * 7,
         retry_policy=dict(RETRY_POLICY),
         rate_limits={k: dict(v) for k, v in RATE_LIMITS.items()},
     )

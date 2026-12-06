@@ -1,7 +1,7 @@
 """Weekly content pack generator — a complete ready-to-use package.
 
 Assembles everything a person needs to run SMM for one week:
-- 63 ready-to-post captions (9/day, 3 platforms)
+- 105 ready-to-post captions (15/day, 5 platforms)
 - Visual briefs for designers
 - Video scripts for video content
 - Bio link page

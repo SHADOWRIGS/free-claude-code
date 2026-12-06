@@ -913,8 +913,8 @@ class TestProposal:
             name="Big Corp",
             business="Enterprise",
             niche="gadgets",
-            current_platforms=["Instagram", "TikTok", "YouTube"],
-            posts_per_week_goal=63,
+            current_platforms=["Instagram", "TikTok", "YouTube", "VK", "Telegram"],
+            posts_per_week_goal=105,
             main_goal="maximize reach",
         )
         assert client.recommended_tier.name == "Pro"
@@ -2125,7 +2125,7 @@ class TestContentStrategy:
         from smm.content_strategy import generate_strategy
 
         strategy = generate_strategy()
-        assert strategy.total_posts_per_week == 63
+        assert strategy.total_posts_per_week == 105
         assert len(strategy.pillars) == len(PILLARS)
         assert len(strategy.priority_actions) > 0
 
@@ -2171,7 +2171,7 @@ class TestContentStrategy:
         strategy = generate_strategy()
         summary = strategy_summary(strategy)
         assert "Контент-стратегия" in summary
-        assert "63" in summary
+        assert "105" in summary
 
 
 class TestDashboard:
@@ -3697,7 +3697,7 @@ class TestAutoPoster:
         config = generate_auto_poster_config()
         assert len(config.profiles) == 8
         assert len(config.slots) == 15
-        assert config.queue_size == 63
+        assert config.queue_size == 105
 
     def test_posting_slots_cover_platforms(self) -> None:
         from smm.auto_poster import generate_posting_slots
@@ -3758,7 +3758,7 @@ class TestAutoPoster:
         summary = auto_poster_summary(config)
         assert "8 API-профилей" in summary
         assert "15 слотов" in summary
-        assert "63 постов" in summary
+        assert "105 постов" in summary
 
     def test_three_slots_per_platform(self) -> None:
         from smm.auto_poster import generate_posting_slots

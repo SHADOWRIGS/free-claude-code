@@ -453,8 +453,7 @@ def export_journey_txt(cj: CustomerJourney, path: Path) -> Path:
     lines.append("📍 ТОЧКИ КОНТАКТА")
     lines.append("━" * 50)
     lines.extend(
-        f"  [{tp.stage}] {tp.touchpoint} ({tp.channel})"
-        for tp in cj.touchpoints
+        f"  [{tp.stage}] {tp.touchpoint} ({tp.channel})" for tp in cj.touchpoints
     )
 
     lines.append(f"\n{'━' * 50}")

@@ -47,10 +47,10 @@ TIERS: list[dict[str, str | int | float]] = [
         "id": "pro",
         "name": "Pro",
         "price_usd": 397,
-        "posts_per_week": 63,
-        "platforms": 3,
+        "posts_per_week": 105,
+        "platforms": 5,
         "features": (
-            "63 поста/нед на 3 платформы",
+            "105 постов/нед на 5 платформ",
             "Полный набор контента (подписи, скрипты, карусели, сторис)",
             "A/B тестирование + скоринг",
             "Конверсионная воронка (TOFU/MOFU/BOFU)",

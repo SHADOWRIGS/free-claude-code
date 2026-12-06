@@ -386,8 +386,7 @@ def export_onboarding_txt(ob: OnboardingFlow, path: Path) -> Path:
     lines.append("📊 МЕТРИКИ ОНБОРДИНГА")
     lines.append("━" * 50)
     lines.extend(
-        f"  {om.metric}: цель {om.target_pct}% — {om.description}"
-        for om in ob.metrics
+        f"  {om.metric}: цель {om.target_pct}% — {om.description}" for om in ob.metrics
     )
 
     path.write_text("\n".join(lines), encoding="utf-8")

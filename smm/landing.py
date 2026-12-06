@@ -34,8 +34,8 @@ def generate_landing(
             f"Платформы: {platforms_list}",
             "Контент-план" if tier.posts_per_week >= 21 else "",
             "AI-копирайтинг" if tier.posts_per_week >= 42 else "",
-            "Видео-скрипты" if tier.posts_per_week >= 63 else "",
-            "Аналитика" if tier.posts_per_week >= 63 else "",
+            "Видео-скрипты" if tier.posts_per_week >= 105 else "",
+            "Аналитика" if tier.posts_per_week >= 105 else "",
         ]
         features = [f for f in features if f]
         features_li = "\n".join(f"        <li>{_esc(f)}</li>" for f in features)
@@ -252,8 +252,8 @@ section h2 {{
     <h1>{_esc(brand)}</h1>
     <p class="tagline">{_esc(tagline)}</p>
     <div class="hero-stats">
-      <div class="hero-stat"><span class="num">63</span><span class="label">постов/нед</span></div>
-      <div class="hero-stat"><span class="num">3</span><span class="label">платформы</span></div>
+      <div class="hero-stat"><span class="num">105</span><span class="label">постов/нед</span></div>
+      <div class="hero-stat"><span class="num">5</span><span class="label">платформ</span></div>
       <div class="hero-stat"><span class="num">5</span><span class="label">направлений</span></div>
       <div class="hero-stat"><span class="num">AI</span><span class="label">генерация</span></div>
     </div>

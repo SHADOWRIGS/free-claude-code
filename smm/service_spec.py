@@ -59,15 +59,15 @@ TIERS: list[ServiceTier] = [
     ServiceTier(
         name="Pro",
         price_monthly_usd=397,
-        posts_per_week=63,
-        platforms=["Instagram", "TikTok", "YouTube"],
+        posts_per_week=105,
+        platforms=["Instagram", "TikTok", "YouTube", "VK", "Telegram"],
         includes_ai_captions=True,
         includes_video_scripts=True,
         includes_visual_briefs=True,
         includes_analytics=True,
         includes_trend_reports=True,
         description=(
-            "63 posts/week across all 3 platforms. "
+            "105 posts/week across all 5 platforms. "
             "Full AI content generation pipeline: captions, scripts, "
             "visual briefs, thumbnails, analytics, trend reports. "
             "Ready-to-post packages per platform."
@@ -136,7 +136,7 @@ DELIVERABLES: list[Deliverable] = [
         name="Weekly content calendar",
         format="JSON + Markdown",
         frequency="Weekly",
-        description="63 posts with topics, hooks, CTAs, hashtags, referral URLs",
+        description="105 posts with topics, hooks, CTAs, hashtags, referral URLs",
     ),
     Deliverable(
         name="Instagram posting package",

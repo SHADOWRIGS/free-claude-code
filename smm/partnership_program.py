@@ -403,8 +403,7 @@ def export_partnership_txt(pp: PartnershipProgram, path: Path) -> Path:
     lines.append("📊 МЕТРИКИ ОТСЛЕЖИВАНИЯ")
     lines.append("━" * 50)
     lines.extend(
-        f"  • {m.name} ({m.metric}) — {m.description}"
-        for m in pp.tracking_metrics
+        f"  • {m.name} ({m.metric}) — {m.description}" for m in pp.tracking_metrics
     )
 
     path.write_text("\n".join(lines), encoding="utf-8")

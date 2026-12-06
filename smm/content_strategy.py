@@ -61,19 +61,19 @@ GROWTH_TARGETS: dict[str, dict[str, float]] = {
     "month_1": {
         "followers_growth_pct": 5.0,
         "engagement_rate_target": 3.0,
-        "posts_per_week": 63,
+        "posts_per_week": 105,
         "video_views_target_pct": 10.0,
     },
     "month_3": {
         "followers_growth_pct": 15.0,
         "engagement_rate_target": 4.0,
-        "posts_per_week": 63,
+        "posts_per_week": 105,
         "video_views_target_pct": 15.0,
     },
     "month_6": {
         "followers_growth_pct": 40.0,
         "engagement_rate_target": 5.0,
-        "posts_per_week": 63,
+        "posts_per_week": 105,
         "video_views_target_pct": 20.0,
     },
 }
@@ -215,7 +215,7 @@ def generate_strategy() -> WeeklyStrategy:
         content_mix=dict(CONTENT_MIX),
         format_distribution={k: dict(v) for k, v in FORMAT_DISTRIBUTION.items()},
         growth_targets={k: dict(v) for k, v in GROWTH_TARGETS.items()},
-        total_posts_per_week=63,
+        total_posts_per_week=105,
         priority_actions=priority_actions,
     )
 

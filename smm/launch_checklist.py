@@ -63,7 +63,7 @@ CHECKLIST_ITEMS: list[dict[str, str]] = [
     {
         "phase": "content",
         "item": "Недельный пакет контента сгенерирован",
-        "details": "uv run -m smm.cli week-pack — 63 поста, видео-скрипты, визуальные брифы",
+        "details": "uv run -m smm.cli week-pack — 105 постов, видео-скрипты, визуальные брифы",
         "status": "ready",
         "priority": "high",
     },
@@ -150,7 +150,7 @@ CHECKLIST_ITEMS: list[dict[str, str]] = [
     {
         "phase": "launch",
         "item": "Первая неделя постов запланирована",
-        "details": "63 поста загружены в планировщик, время публикации проверено",
+        "details": "105 постов загружены в планировщик, время публикации проверено",
         "status": "pending",
         "priority": "high",
     },
