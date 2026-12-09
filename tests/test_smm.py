@@ -6491,3 +6491,140 @@ class TestTelegramPublisher:
                 os.environ["TG_BOT_TOKEN"] = old_token
             if old_channel is not None:
                 os.environ["TG_CHANNEL_ID"] = old_channel
+
+
+class TestVKPublisher:
+    def test_format_message(self) -> None:
+        from smm.ready_posts import ReadyPost
+        from smm.vk_publisher import _format_message
+
+        post = ReadyPost(
+            day=date(2026, 12, 9),
+            time_slot="09:00",
+            platform="vk",
+            pillar="Cyber Security & Ethical Hacking",
+            topic="VK test topic",
+            format="post",
+            caption="VK test caption\n\n#vktest",
+            visual_brief="dark style",
+            video_script="",
+            hashtags=["#vktest"],
+            referral_url="https://example.com/ref",
+        )
+        msg = _format_message(post)
+        assert "VK test caption" in msg
+        assert "https://example.com/ref" in msg
+
+    def test_parse_post_id(self) -> None:
+        from smm.vk_publisher import _parse_post_id
+
+        assert _parse_post_id({"response": {"post_id": 42}}) == 42
+        assert _parse_post_id({"response": {}}) == 0
+        assert _parse_post_id({"response": None}) == 0
+        assert _parse_post_id({}) == 0
+
+    def test_parse_error(self) -> None:
+        from smm.vk_publisher import _parse_error
+
+        assert (
+            _parse_error({"error": {"error_msg": "Access denied"}}) == "Access denied"
+        )
+        assert _parse_error({"error": {}}) == "Unknown VK API error"
+        assert _parse_error({}) == ""
+
+    def test_send_post_dry_run(self) -> None:
+        from smm.ready_posts import ReadyPost
+        from smm.vk_publisher import send_post
+
+        post = ReadyPost(
+            day=date(2026, 12, 9),
+            time_slot="09:00",
+            platform="vk",
+            pillar="Cyber Security & Ethical Hacking",
+            topic="VK dry run",
+            format="post",
+            caption="VK dry run caption",
+            visual_brief="brief",
+            video_script="",
+            hashtags=["#test"],
+            referral_url="https://example.com",
+        )
+        result = send_post("fake_token", "-123456", post, dry_run=True)
+        assert result.success
+        assert result.post_id == 0
+
+    def test_publish_today_dry_run(self) -> None:
+        from smm.vk_publisher import publish_today
+
+        results = publish_today(dry_run=True, delay_seconds=0)
+        assert len(results) > 0
+        assert all(r.success for r in results)
+        assert all(r.post.platform == "vk" for r in results)
+
+    def test_publish_summary(self) -> None:
+        from smm.ready_posts import ReadyPost
+        from smm.vk_publisher import VKPublishResult, publish_summary
+
+        post = ReadyPost(
+            day=date(2026, 12, 9),
+            time_slot="09:00",
+            platform="vk",
+            pillar="Test",
+            topic="Topic",
+            format="post",
+            caption="cap",
+            visual_brief="brief",
+            video_script="",
+            hashtags=[],
+            referral_url="",
+        )
+        results = [
+            VKPublishResult(post=post, success=True, post_id=1),
+            VKPublishResult(post=post, success=False, error="Access denied"),
+        ]
+        summary = publish_summary(results)
+        assert "1/2" in summary
+        assert "Access denied" in summary
+
+    def test_export_publish_log(self, tmp_path: Path) -> None:
+        from smm.ready_posts import ReadyPost
+        from smm.vk_publisher import VKPublishResult, export_publish_log
+
+        post = ReadyPost(
+            day=date(2026, 12, 9),
+            time_slot="09:00",
+            platform="vk",
+            pillar="Test",
+            topic="Topic",
+            format="post",
+            caption="cap",
+            visual_brief="brief",
+            video_script="",
+            hashtags=[],
+            referral_url="",
+        )
+        results = [VKPublishResult(post=post, success=True, post_id=99)]
+        log_path = export_publish_log(results, tmp_path / "vk_log.json")
+        assert log_path.exists()
+        data = json.loads(log_path.read_text())
+        assert len(data) == 1
+        assert data[0]["success"] is True
+        assert data[0]["post_id"] == 99
+
+    def test_publish_today_requires_token_for_real_run(self) -> None:
+        import os
+
+        from smm.vk_publisher import publish_today
+
+        old_token = os.environ.pop("VK_ACCESS_TOKEN", None)
+        old_owner = os.environ.pop("VK_OWNER_ID", None)
+        try:
+            import pytest
+
+            with pytest.raises(ValueError, match="VK_ACCESS_TOKEN"):
+                publish_today(dry_run=False)
+        finally:
+            if old_token is not None:
+                os.environ["VK_ACCESS_TOKEN"] = old_token
+            if old_owner is not None:
+                os.environ["VK_OWNER_ID"] = old_owner

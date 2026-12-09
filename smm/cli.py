@@ -454,6 +454,26 @@ def cmd_tg_publish(args: argparse.Namespace) -> None:
     print(f"\nЛог: {log_path}")
 
 
+def cmd_vk_publish(args: argparse.Namespace) -> None:
+    from smm.vk_publisher import (
+        export_publish_log,
+        publish_summary,
+        publish_today,
+    )
+
+    _ensure_data_dir()
+    dry = getattr(args, "dry_run", False)
+    delay = getattr(args, "delay", 2.0)
+    if dry:
+        print("DRY RUN — посты НЕ публикуются в VK\n")
+    results = publish_today(dry_run=dry, delay_seconds=delay)
+    print(publish_summary(results))
+
+    log_path = DATA_DIR / "vk_publish_log.json"
+    export_publish_log(results, log_path)
+    print(f"\nЛог: {log_path}")
+
+
 def cmd_auto_poster(args: argparse.Namespace) -> None:
     from smm.auto_poster import (
         auto_poster_summary,
@@ -2239,6 +2259,13 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_tp.add_argument("--dry-run", action="store_true", help="Preview without sending")
     p_tp.add_argument("--delay", type=float, default=2.0, help="Seconds between posts")
+
+    p_vkp = sub.add_parser(
+        "vk-publish",
+        help="Publish today's VK posts via VK API",
+    )
+    p_vkp.add_argument("--dry-run", action="store_true", help="Preview without sending")
+    p_vkp.add_argument("--delay", type=float, default=2.0, help="Seconds between posts")
 
     p_ap = sub.add_parser(
         "auto-poster", help="Auto-posting config (API profiles, slots, retry)"

@@ -1,0 +1,75 @@
+name: Daily SMM
+
+on:
+  schedule:
+    # 07:00 MSK (04:00 UTC) — posts ready before audience wakes up
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish to Telegram"
+        type: boolean
+        default: true
+      days:
+        description: "Days of content to generate"
+        type: number
+        default: 1
+
+concurrency:
+  group: daily-smm
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+      TG_CHANNEL_ID: ${{ secrets.TG_CHANNEL_ID }}
+      VK_ACCESS_TOKEN: ${{ secrets.VK_ACCESS_TOKEN }}
+      VK_OWNER_ID: ${{ secrets.VK_OWNER_ID }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          fetch-depth: 1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b
+        with:
+          version: "0.10.4"
+          enable-cache: true
+          cache-python: true
+
+      - name: Generate daily content
+        run: |
+          DAYS="${{ inputs.days || '1' }}"
+          uv run python -m smm batch --days "$DAYS" --all-platforms --format all
+
+      - name: Publish to Telegram
+        if: >-
+          (github.event_name == 'schedule' || inputs.publish)
+          && env.TG_BOT_TOKEN != ''
+          && env.TG_CHANNEL_ID != ''
+        run: uv run python -m smm tg-publish --delay 3
+
+      - name: Publish to VK
+        if: >-
+          (github.event_name == 'schedule' || inputs.publish)
+          && env.VK_ACCESS_TOKEN != ''
+          && env.VK_OWNER_ID != ''
+        run: uv run python -m smm vk-publish --delay 3
+
+      - name: Daily report
+        run: uv run python -m smm daily
+        env:
+          PUBLISH: "0"
+
+      - name: Upload output
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: smm-output-${{ github.run_number }}
+          path: smm_data/
+          retention-days: 30

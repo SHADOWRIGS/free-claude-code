@@ -50,6 +50,9 @@ class DailyReport:
     tg_published: int = 0
     tg_failed: int = 0
     tg_errors: list[str] = field(default_factory=list)
+    vk_published: int = 0
+    vk_failed: int = 0
+    vk_errors: list[str] = field(default_factory=list)
 
     def summary_text(self) -> str:
         lines = [
@@ -87,6 +90,12 @@ class DailyReport:
             if self.tg_failed:
                 lines.append(f"    Ошибок: {self.tg_failed}")
                 lines.extend(f"      - {err}" for err in self.tg_errors)
+        if self.vk_published or self.vk_failed:
+            lines.append("\n  VK:")
+            lines.append(f"    Опубликовано: {self.vk_published}")
+            if self.vk_failed:
+                lines.append(f"    Ошибок: {self.vk_failed}")
+                lines.extend(f"      - {err}" for err in self.vk_errors)
 
         lines.append(f"\n  ФАЙЛЫ ({len(self.files_created)}):")
         lines.extend(f"    {f}" for f in self.files_created)
@@ -216,6 +225,36 @@ def run_daily(
         log_path = out_dir / "telegram_publish_log.json"
         export_publish_log(results, log_path)
         report.files_created.append(str(log_path))
+
+    vk_token = os.environ.get("VK_ACCESS_TOKEN", "")
+    vk_owner_id = os.environ.get("VK_OWNER_ID", "")
+    if publish and vk_token and vk_owner_id:
+        from smm.platforms import Platform as _Platform
+        from smm.ready_posts import (
+            generate_ready_posts as _gen_ready,
+        )
+        from smm.vk_publisher import (
+            export_publish_log as vk_export_log,
+        )
+        from smm.vk_publisher import (
+            publish_batch as vk_publish_batch,
+        )
+
+        vk_posts = _gen_ready(
+            days=1,
+            seed=effective_seed,
+            start=today,
+            platforms=[_Platform.VK],
+        )
+        vk_results = vk_publish_batch(vk_posts)
+        report.vk_published = sum(1 for r in vk_results if r.success)
+        report.vk_failed = sum(1 for r in vk_results if not r.success)
+        report.vk_errors = [
+            f"{r.post.topic}: {r.error}" for r in vk_results if not r.success
+        ]
+        vk_log_path = out_dir / "vk_publish_log.json"
+        vk_export_log(vk_results, vk_log_path)
+        report.files_created.append(str(vk_log_path))
 
     summary_path = out_dir / "daily_summary.txt"
     summary_path.write_text(report.summary_text(), encoding="utf-8")
