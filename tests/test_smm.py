@@ -6313,3 +6313,134 @@ class TestNotificationDispatcher:
         text = p.read_text(encoding="utf-8")
         assert "ДИСПЕТЧЕР" in text
         assert "ЭСКАЛАЦ" in text
+
+
+# --- Telegram Publisher tests ---
+
+
+class TestTelegramPublisher:
+    def test_format_message(self) -> None:
+        from smm.ready_posts import ReadyPost
+        from smm.telegram_publisher import _format_message
+
+        post = ReadyPost(
+            day=date(2026, 12, 9),
+            time_slot="08:00",
+            platform="telegram",
+            pillar="Cyber Security & Ethical Hacking",
+            topic="Test topic",
+            format="text_post",
+            caption="Test caption\n\n#test",
+            visual_brief="dark style",
+            video_script="",
+            hashtags=["#test"],
+            referral_url="https://example.com/ref",
+        )
+        msg = _format_message(post)
+        assert "Test caption" in msg
+        assert "https://example.com/ref" in msg
+
+    def test_parse_message_id(self) -> None:
+        from smm.telegram_publisher import _parse_message_id
+
+        assert _parse_message_id({"ok": True, "result": {"message_id": 42}}) == 42
+        assert _parse_message_id({"ok": True, "result": {}}) == 0
+        assert _parse_message_id({"ok": True}) == 0
+        assert _parse_message_id({}) == 0
+
+    def test_send_post_dry_run(self) -> None:
+        from smm.ready_posts import ReadyPost
+        from smm.telegram_publisher import send_post
+
+        post = ReadyPost(
+            day=date(2026, 12, 9),
+            time_slot="08:00",
+            platform="telegram",
+            pillar="Cyber Security & Ethical Hacking",
+            topic="Dry run test",
+            format="text_post",
+            caption="Dry run caption",
+            visual_brief="brief",
+            video_script="",
+            hashtags=["#test"],
+            referral_url="https://example.com",
+        )
+        result = send_post("fake_token", "@fake_channel", post, dry_run=True)
+        assert result.success
+        assert result.message_id == 0
+
+    def test_publish_today_dry_run(self) -> None:
+        from smm.telegram_publisher import publish_today
+
+        results = publish_today(dry_run=True, delay_seconds=0)
+        assert len(results) > 0
+        assert all(r.success for r in results)
+        assert all(r.post.platform == "telegram" for r in results)
+
+    def test_publish_summary(self) -> None:
+        from smm.ready_posts import ReadyPost
+        from smm.telegram_publisher import PublishResult, publish_summary
+
+        post = ReadyPost(
+            day=date(2026, 12, 9),
+            time_slot="08:00",
+            platform="telegram",
+            pillar="Test",
+            topic="Topic",
+            format="text_post",
+            caption="cap",
+            visual_brief="brief",
+            video_script="",
+            hashtags=[],
+            referral_url="",
+        )
+        results = [
+            PublishResult(post=post, success=True, message_id=1),
+            PublishResult(post=post, success=False, error="HTTP 429"),
+        ]
+        summary = publish_summary(results)
+        assert "1/2" in summary
+        assert "HTTP 429" in summary
+
+    def test_export_publish_log(self, tmp_path: Path) -> None:
+        from smm.ready_posts import ReadyPost
+        from smm.telegram_publisher import PublishResult, export_publish_log
+
+        post = ReadyPost(
+            day=date(2026, 12, 9),
+            time_slot="08:00",
+            platform="telegram",
+            pillar="Test",
+            topic="Topic",
+            format="text_post",
+            caption="cap",
+            visual_brief="brief",
+            video_script="",
+            hashtags=[],
+            referral_url="",
+        )
+        results = [PublishResult(post=post, success=True, message_id=1)]
+        log_path = export_publish_log(results, tmp_path / "log.json")
+        assert log_path.exists()
+        data = json.loads(log_path.read_text())
+        assert len(data) == 1
+        assert data[0]["success"] is True
+        assert data[0]["message_id"] == 1
+
+    def test_publish_today_requires_token_for_real_run(self) -> None:
+        import os
+
+        from smm.telegram_publisher import publish_today
+
+        old_token = os.environ.pop("TG_BOT_TOKEN", None)
+        old_channel = os.environ.pop("TG_CHANNEL_ID", None)
+        try:
+            import pytest
+
+            with pytest.raises(ValueError, match="TG_BOT_TOKEN"):
+                publish_today(dry_run=False)
+        finally:
+            if old_token is not None:
+                os.environ["TG_BOT_TOKEN"] = old_token
+            if old_channel is not None:
+                os.environ["TG_CHANNEL_ID"] = old_channel

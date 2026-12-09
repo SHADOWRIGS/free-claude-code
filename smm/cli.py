@@ -434,6 +434,26 @@ def cmd_tg_bot(args: argparse.Namespace) -> None:
         print(f"TXT: {tg_dir / 'bot_config.txt'}")
 
 
+def cmd_tg_publish(args: argparse.Namespace) -> None:
+    from smm.telegram_publisher import (
+        export_publish_log,
+        publish_summary,
+        publish_today,
+    )
+
+    _ensure_data_dir()
+    dry = getattr(args, "dry_run", False)
+    delay = getattr(args, "delay", 2.0)
+    if dry:
+        print("DRY RUN — посты НЕ отправляются в Telegram\n")
+    results = publish_today(dry_run=dry, delay_seconds=delay)
+    print(publish_summary(results))
+
+    log_path = DATA_DIR / "telegram_publish_log.json"
+    export_publish_log(results, log_path)
+    print(f"\nЛог: {log_path}")
+
+
 def cmd_auto_poster(args: argparse.Namespace) -> None:
     from smm.auto_poster import (
         auto_poster_summary,
@@ -2211,6 +2231,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_tg = sub.add_parser("tg-bot", help="Telegram bot config and message templates")
     p_tg.add_argument("--format", choices=["json", "txt", "all"], default="all")
+
+    p_tp = sub.add_parser(
+        "tg-publish",
+        help="Publish today's Telegram posts via Bot API",
+    )
+    p_tp.add_argument("--dry-run", action="store_true", help="Preview without sending")
+    p_tp.add_argument("--delay", type=float, default=2.0, help="Seconds between posts")
 
     p_ap = sub.add_parser(
         "auto-poster", help="Auto-posting config (API profiles, slots, retry)"
