@@ -1359,7 +1359,8 @@ def cmd_daily(args: argparse.Namespace) -> None:
     from smm.daily_runner import run_daily
 
     out_dir = Path(args.out_dir) if args.out_dir else None
-    report = run_daily(seed=args.seed, out_dir=out_dir)
+    publish = getattr(args, "publish", False)
+    report = run_daily(seed=args.seed, out_dir=out_dir, publish=publish)
     print(report.summary_text())
 
 
@@ -2440,6 +2441,11 @@ def build_parser() -> argparse.ArgumentParser:
         type=str,
         default=None,
         help="Output directory (default: smm_data/daily/YYYY-MM-DD)",
+    )
+    p_daily.add_argument(
+        "--publish",
+        action="store_true",
+        help="Publish Telegram posts (requires TG_BOT_TOKEN and TG_CHANNEL_ID)",
     )
 
     return parser

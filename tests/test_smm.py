@@ -3364,6 +3364,53 @@ class TestDailyRunner:
             data = json.loads(pkg.read_text())
             assert len(data) > 0
 
+    def test_daily_no_publish_by_default(self, tmp_path: Path) -> None:
+        from smm.daily_runner import run_daily
+
+        report = run_daily(seed=42, out_dir=tmp_path / "daily")
+        assert report.tg_published == 0
+        assert report.tg_failed == 0
+        assert report.tg_errors == []
+
+    def test_daily_publish_skips_without_token(self, tmp_path: Path) -> None:
+        import os
+
+        from smm.daily_runner import run_daily
+
+        old_token = os.environ.pop("TG_BOT_TOKEN", None)
+        old_channel = os.environ.pop("TG_CHANNEL_ID", None)
+        try:
+            report = run_daily(seed=42, out_dir=tmp_path / "daily", publish=True)
+            assert report.tg_published == 0
+        finally:
+            if old_token is not None:
+                os.environ["TG_BOT_TOKEN"] = old_token
+            if old_channel is not None:
+                os.environ["TG_CHANNEL_ID"] = old_channel
+
+    def test_summary_text_has_tg_section_when_published(self) -> None:
+        from smm.daily_runner import DailyReport
+
+        report = DailyReport(
+            run_date=date(2026, 12, 9),
+            run_ts="2026-12-09 12:00 UTC",
+            total_posts=15,
+            platforms=[],
+            avg_score=50.0,
+            top_post_topic="test",
+            top_post_platform="telegram",
+            top_post_score=80,
+            by_pillar={},
+            by_stage={},
+            export_dir="/tmp/test",
+            files_created=[],
+            tg_published=3,
+            tg_failed=0,
+        )
+        text = report.summary_text()
+        assert "TELEGRAM:" in text
+        assert "Отправлено: 3" in text
+
 
 class TestRetargetingGuide:
     def test_generate_pixel_events_all(self) -> None:

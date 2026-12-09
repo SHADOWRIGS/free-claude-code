@@ -4,7 +4,8 @@ Orchestrates the full pipeline for a single day:
 1. Generate posts via content pipeline (enrich, score, CTA, testimonials)
 2. Build platform-specific distribution packages
 3. Export everything to ready-to-post JSON + human-readable summary
-4. Return a structured report for dashboards and notifications
+4. If TG_BOT_TOKEN is set, publish Telegram posts to the channel
+5. Return a structured report for dashboards and notifications
 
 This is the operational heart of the SMM system — run it daily
 to get copy-paste-ready content for Instagram, TikTok, YouTube, VK, Telegram.
@@ -13,7 +14,8 @@ to get copy-paste-ready content for Instagram, TikTok, YouTube, VK, Telegram.
 from __future__ import annotations
 
 import json
-from dataclasses import asdict, dataclass
+import os
+from dataclasses import asdict, dataclass, field
 from datetime import UTC, date, datetime
 from pathlib import Path
 
@@ -45,6 +47,9 @@ class DailyReport:
     by_stage: dict[str, int]
     export_dir: str
     files_created: list[str]
+    tg_published: int = 0
+    tg_failed: int = 0
+    tg_errors: list[str] = field(default_factory=list)
 
     def summary_text(self) -> str:
         lines = [
@@ -76,6 +81,13 @@ class DailyReport:
         lines.append("\n  ВОРОНКА:")
         for stg, cnt in sorted(self.by_stage.items()):
             lines.append(f"    {stg.upper()}: {cnt}")
+        if self.tg_published or self.tg_failed:
+            lines.append("\n  TELEGRAM:")
+            lines.append(f"    Отправлено: {self.tg_published}")
+            if self.tg_failed:
+                lines.append(f"    Ошибок: {self.tg_failed}")
+                lines.extend(f"      - {err}" for err in self.tg_errors)
+
         lines.append(f"\n  ФАЙЛЫ ({len(self.files_created)}):")
         lines.extend(f"    {f}" for f in self.files_created)
         lines.append("=" * 55)
@@ -107,6 +119,8 @@ def _platform_delivery(enriched: list[EnrichedPost], platform: str) -> PlatformD
 def run_daily(
     seed: int | None = None,
     out_dir: Path | None = None,
+    *,
+    publish: bool = False,
 ) -> DailyReport:
     today = date.today()
     now_ts = datetime.now(tz=UTC).strftime("%Y-%m-%d %H:%M UTC")
@@ -176,6 +190,32 @@ def run_daily(
         export_dir=str(out_dir),
         files_created=files_created,
     )
+
+    tg_token = os.environ.get("TG_BOT_TOKEN", "")
+    tg_channel = os.environ.get("TG_CHANNEL_ID", "")
+    if publish and tg_token and tg_channel:
+        from smm.platforms import Platform
+        from smm.ready_posts import generate_ready_posts
+        from smm.telegram_publisher import (
+            export_publish_log,
+            publish_batch,
+        )
+
+        tg_posts = generate_ready_posts(
+            days=1,
+            seed=effective_seed,
+            start=today,
+            platforms=[Platform.TELEGRAM],
+        )
+        results = publish_batch(tg_posts)
+        report.tg_published = sum(1 for r in results if r.success)
+        report.tg_failed = sum(1 for r in results if not r.success)
+        report.tg_errors = [
+            f"{r.post.topic}: {r.error}" for r in results if not r.success
+        ]
+        log_path = out_dir / "telegram_publish_log.json"
+        export_publish_log(results, log_path)
+        report.files_created.append(str(log_path))
 
     summary_path = out_dir / "daily_summary.txt"
     summary_path.write_text(report.summary_text(), encoding="utf-8")
