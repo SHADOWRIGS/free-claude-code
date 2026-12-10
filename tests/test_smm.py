@@ -6689,3 +6689,47 @@ class TestPostingGuide:
 
         guide = generate_posting_guide([])
         assert "Нет постов" in guide
+
+
+class TestSiteConfig:
+    def test_default_config(self) -> None:
+        from smm.site_config import SiteConfig
+
+        cfg = SiteConfig()
+        assert cfg.brand == "ShadowRigs"
+        urls = cfg.all_base_urls()
+        assert len(urls) == 6
+
+    def test_load_missing_toml(self) -> None:
+        from pathlib import Path
+
+        from smm.site_config import load_config
+
+        cfg = load_config(Path("/nonexistent/smm.toml"))
+        assert cfg.brand == "ShadowRigs"
+
+    def test_load_custom_toml(self, tmp_path: object) -> None:
+        from pathlib import Path
+
+        from smm.site_config import load_config
+
+        p = Path(str(tmp_path)) / "smm.toml"
+        p.write_text('[courses]\ncybersecurity = "https://example.com/cyber"\n')
+        cfg = load_config(p)
+        assert cfg.courses.cybersecurity == "https://example.com/cyber"
+        assert cfg.courses.blue_team == "https://shadowrigs.com/courses/blue-team"
+
+    def test_all_base_urls_includes_referral(self) -> None:
+        from smm.site_config import SiteConfig
+
+        cfg = SiteConfig()
+        urls = cfg.all_base_urls()
+        assert any("aliexpress" in v for v in urls.values())
+
+    def test_reset_config(self) -> None:
+        from smm.site_config import get_config, reset_config
+
+        cfg1 = get_config()
+        reset_config()
+        cfg2 = get_config()
+        assert cfg1.brand == cfg2.brand

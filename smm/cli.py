@@ -485,6 +485,26 @@ def cmd_posting_guide(args: argparse.Namespace) -> None:
     print(f"Гайд по публикации: {path}")
 
 
+def cmd_config(_args: argparse.Namespace) -> None:
+    from smm.site_config import get_config
+
+    cfg = get_config()
+    print(f"Brand:    {cfg.brand}")
+    print(f"Email:    {cfg.support_email}")
+    print(f"Telegram: {cfg.telegram_contact}")
+    print("\nCourses:")
+    for label, url in cfg.courses.by_pillar_label().items():
+        print(f"  {label}: {url}")
+    print("\nReferral:")
+    for label, url in cfg.referral.by_pillar_label().items():
+        print(f"  {label}: {url}")
+    print("\nSocial:")
+    for platform in ("telegram", "youtube", "tiktok", "vk", "instagram"):
+        val = getattr(cfg.social, platform, "")
+        status = val or "(not set)"
+        print(f"  {platform}: {status}")
+
+
 def cmd_auto_poster(args: argparse.Namespace) -> None:
     from smm.auto_poster import (
         auto_poster_summary,
@@ -2284,6 +2304,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_pg.add_argument("--seed", type=int, default=None)
     p_pg.add_argument("--output", default="", help="Output file path")
+
+    sub.add_parser("config", help="Show current site configuration (URLs, handles)")
 
     p_ap = sub.add_parser(
         "auto-poster", help="Auto-posting config (API profiles, slots, retry)"

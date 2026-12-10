@@ -121,14 +121,9 @@ def _pick_hashtags(pillar: ContentPillar, platform: Platform) -> list[str]:
 
 
 def _referral_url(pillar: ContentPillar, platform: Platform) -> str:
-    base_urls = {
-        "Курс Cyber Security & Ethical Hacking": "https://shadowrigs.com/courses/cybersecurity",
-        "Курс Blue Team / Defensive Security": "https://shadowrigs.com/courses/blue-team",
-        "Курс Red Team / Offensive Security": "https://shadowrigs.com/courses/red-team",
-        "Курс Machine Learning & AI": "https://shadowrigs.com/courses/machine-learning",
-        "AliExpress - Гаджеты для хакеров": "https://aliexpress.com/store/shadowrigs",
-        "AliExpress - Сетевое оборудование": "https://aliexpress.com/store/shadowrigs-network",
-    }
+    from smm.site_config import get_config
+
+    base_urls = get_config().all_base_urls()
     base = base_urls.get(pillar.referral_label, "")
     if base:
         return f"{base}?utm_source={platform.value}&utm_medium=social&utm_campaign={pillar.name.lower().replace(' ', '-').replace('/', '-')}"

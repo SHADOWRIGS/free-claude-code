@@ -15,33 +15,39 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlencode
 
-BASE_URLS: list[dict[str, str]] = [
-    {
-        "pillar": "Cyber Security & Ethical Hacking",
-        "url": "https://shadowrigs.com/courses/cybersecurity",
-        "short_alias": "cyber",
-    },
-    {
-        "pillar": "Blue Team / Defensive Security",
-        "url": "https://shadowrigs.com/courses/blue-team",
-        "short_alias": "blue",
-    },
-    {
-        "pillar": "Red Team / Offensive Security",
-        "url": "https://shadowrigs.com/courses/red-team",
-        "short_alias": "red",
-    },
-    {
-        "pillar": "Machine Learning & AI",
-        "url": "https://shadowrigs.com/courses/machine-learning",
-        "short_alias": "ml",
-    },
-    {
-        "pillar": "AliExpress — Гаджеты",
-        "url": "https://aliexpress.com/store/shadowrigs",
-        "short_alias": "gadgets",
-    },
-]
+
+def _base_urls() -> list[dict[str, str]]:
+    from smm.site_config import get_config
+
+    cfg = get_config()
+    return [
+        {
+            "pillar": "Cyber Security & Ethical Hacking",
+            "url": cfg.courses.cybersecurity,
+            "short_alias": "cyber",
+        },
+        {
+            "pillar": "Blue Team / Defensive Security",
+            "url": cfg.courses.blue_team,
+            "short_alias": "blue",
+        },
+        {
+            "pillar": "Red Team / Offensive Security",
+            "url": cfg.courses.red_team,
+            "short_alias": "red",
+        },
+        {
+            "pillar": "Machine Learning & AI",
+            "url": cfg.courses.machine_learning,
+            "short_alias": "ml",
+        },
+        {
+            "pillar": "AliExpress — Гаджеты",
+            "url": cfg.referral.gadgets,
+            "short_alias": "gadgets",
+        },
+    ]
+
 
 PLATFORMS: list[str] = ["instagram", "tiktok", "youtube", "telegram", "email"]
 
@@ -134,7 +140,7 @@ def _build_utm_url(
 def generate_utm_builder() -> UTMBuilder:
     base_urls = tuple(
         BaseURL(pillar=b["pillar"], url=b["url"], short_alias=b["short_alias"])
-        for b in BASE_URLS
+        for b in _base_urls()
     )
     campaign_types = tuple(
         CampaignType(type=c["type"], medium=c["medium"], description=c["description"])

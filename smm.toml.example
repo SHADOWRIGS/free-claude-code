@@ -1,0 +1,23 @@
+# SMM Site Configuration — rename to smm.toml and fill in your values.
+# All fields are optional; defaults are used for anything omitted.
+
+brand = "ShadowRigs"
+support_email = "support@shadowrigs.com"
+telegram_contact = "https://t.me/shadowrigs"
+
+[courses]
+cybersecurity = "https://shadowrigs.com/courses/cybersecurity"
+blue_team = "https://shadowrigs.com/courses/blue-team"
+red_team = "https://shadowrigs.com/courses/red-team"
+machine_learning = "https://shadowrigs.com/courses/machine-learning"
+
+[referral]
+gadgets = "https://aliexpress.com/store/shadowrigs"
+network = "https://aliexpress.com/store/shadowrigs-network"
+
+[social]
+telegram = "https://t.me/shadowrigs"
+youtube = ""
+tiktok = ""
+vk = ""
+instagram = ""

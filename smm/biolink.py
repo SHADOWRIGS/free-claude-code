@@ -39,44 +39,51 @@ class BioLinkPage:
         self.links.append(BioLink(label=label, url=url, emoji=emoji, category=category))
 
 
-DEFAULT_LINKS: list[BioLink] = [
-    BioLink(
-        label="Cyber Security & Ethical Hacking",
-        url="https://shadowrigs.com/courses/cybersecurity",
-        emoji="",
-        category="course",
-    ),
-    BioLink(
-        label="Blue Team / Defensive Security",
-        url="https://shadowrigs.com/courses/blue-team",
-        emoji="",
-        category="course",
-    ),
-    BioLink(
-        label="Red Team / Offensive Security",
-        url="https://shadowrigs.com/courses/red-team",
-        emoji="",
-        category="course",
-    ),
-    BioLink(
-        label="Machine Learning & AI",
-        url="https://shadowrigs.com/courses/machine-learning",
-        emoji="",
-        category="course",
-    ),
-    BioLink(
-        label="Гаджеты для хакера — AliExpress",
-        url="https://aliexpress.com/store/shadowrigs",
-        emoji="",
-        category="referral",
-    ),
-    BioLink(
-        label="Сетевое оборудование — AliExpress",
-        url="https://aliexpress.com/store/shadowrigs-network",
-        emoji="",
-        category="referral",
-    ),
-]
+def _default_links() -> list[BioLink]:
+    from smm.site_config import get_config
+
+    cfg = get_config()
+    return [
+        BioLink(
+            label="Cyber Security & Ethical Hacking",
+            url=cfg.courses.cybersecurity,
+            emoji="",
+            category="course",
+        ),
+        BioLink(
+            label="Blue Team / Defensive Security",
+            url=cfg.courses.blue_team,
+            emoji="",
+            category="course",
+        ),
+        BioLink(
+            label="Red Team / Offensive Security",
+            url=cfg.courses.red_team,
+            emoji="",
+            category="course",
+        ),
+        BioLink(
+            label="Machine Learning & AI",
+            url=cfg.courses.machine_learning,
+            emoji="",
+            category="course",
+        ),
+        BioLink(
+            label="Гаджеты для хакера — AliExpress",
+            url=cfg.referral.gadgets,
+            emoji="",
+            category="referral",
+        ),
+        BioLink(
+            label="Сетевое оборудование — AliExpress",
+            url=cfg.referral.network,
+            emoji="",
+            category="referral",
+        ),
+    ]
+
+
+DEFAULT_LINKS: list[BioLink] = _default_links()
 
 
 def generate_biolink_html(page: BioLinkPage | None = None) -> str:
