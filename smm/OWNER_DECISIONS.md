@@ -162,7 +162,11 @@
 | CLI (92 команды, вкл. `daily`) | Готово | `smm/cli.py` |
 | Тесты | 706 passed | `tests/test_smm.py` |
 | Платформы VK + Telegram (все модули: генерация, аналитика, A/B, ROI) | Готово | Все `smm/*.py` модули |
+| Централизованная конфигурация (smm.toml) | Готово | `smm/site_config.py` |
+| Гайд по ежедневной публикации (Markdown) | Готово | `smm/posting_guide.py` |
+| VK-публикатор (API) | Готово | `smm/vk_publisher.py` |
+| GitHub Actions (ежедневный пайплайн) | Готово | `.github/workflows/daily-smm.yml` |
 | Интеграция постинга (API) | Ожидает | — |
-| Реальные URL/ключи | Ожидает | — |
+| Реальные URL/ключи | **smm.toml** | Скопировать `smm.toml.example` → `smm.toml`, заполнить |
 
 *AI-райтер требует API-ключ (пункт 3)
