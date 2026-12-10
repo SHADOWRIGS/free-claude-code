@@ -505,6 +505,17 @@ def cmd_config(_args: argparse.Namespace) -> None:
         print(f"  {platform}: {status}")
 
 
+def cmd_daily_report(args: argparse.Namespace) -> None:
+    from smm.daily_report_html import export_daily_report_html
+    from smm.daily_runner import run_daily
+
+    _ensure_data_dir()
+    report = run_daily(seed=args.seed, publish=False)
+    out = args.output or None
+    path = export_daily_report_html(report, out)
+    print(f"HTML-отчёт: {path}")
+
+
 def cmd_auto_poster(args: argparse.Namespace) -> None:
     from smm.auto_poster import (
         auto_poster_summary,
@@ -2306,6 +2317,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_pg.add_argument("--output", default="", help="Output file path")
 
     sub.add_parser("config", help="Show current site configuration (URLs, handles)")
+
+    p_dr = sub.add_parser(
+        "daily-report", help="Generate HTML daily report (visual dashboard)"
+    )
+    p_dr.add_argument("--seed", type=int, default=None)
+    p_dr.add_argument("--output", default="", help="Output file path")
 
     p_ap = sub.add_parser(
         "auto-poster", help="Auto-posting config (API profiles, slots, retry)"

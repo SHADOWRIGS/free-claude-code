@@ -270,6 +270,11 @@ def run_daily(
     )
     report.files_created.append(guide_path)
 
+    from smm.daily_report_html import export_daily_report_html
+
+    html_path = export_daily_report_html(report, str(out_dir / "daily_report.html"))
+    report.files_created.append(html_path)
+
     summary_path = out_dir / "daily_summary.txt"
     summary_path.write_text(report.summary_text(), encoding="utf-8")
     report.files_created.append(str(summary_path))

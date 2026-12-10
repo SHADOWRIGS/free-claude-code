@@ -6733,3 +6733,48 @@ class TestSiteConfig:
         reset_config()
         cfg2 = get_config()
         assert cfg1.brand == cfg2.brand
+
+
+class TestDailyReportHTML:
+    def test_render_html_contains_title(self) -> None:
+        from smm.daily_runner import run_daily
+
+        report = run_daily(seed=42, publish=False)
+        from smm.daily_report_html import render_daily_report_html
+
+        html = render_daily_report_html(report)
+        assert "<!DOCTYPE html>" in html
+        assert report.run_date.isoformat() in html
+
+    def test_render_html_contains_platforms(self) -> None:
+        from smm.daily_runner import run_daily
+
+        report = run_daily(seed=42, publish=False)
+        from smm.daily_report_html import render_daily_report_html
+
+        html = render_daily_report_html(report)
+        for pd in report.platforms:
+            assert pd.platform in html
+
+    def test_render_html_contains_pillars(self) -> None:
+        from smm.daily_runner import run_daily
+
+        report = run_daily(seed=42, publish=False)
+        from smm.daily_report_html import render_daily_report_html
+
+        html = render_daily_report_html(report)
+        for pillar_name in report.by_pillar:
+            assert pillar_name in html
+
+    def test_export_creates_file(self, tmp_path: object) -> None:
+        from pathlib import Path
+
+        from smm.daily_report_html import export_daily_report_html
+        from smm.daily_runner import run_daily
+
+        report = run_daily(seed=42, publish=False)
+        out = str(Path(str(tmp_path)) / "report.html")
+        path = export_daily_report_html(report, out)
+        assert Path(path).exists()
+        content = Path(path).read_text()
+        assert "Ежедневный контент-отчёт" in content
