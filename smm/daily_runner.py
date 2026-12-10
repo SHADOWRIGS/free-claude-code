@@ -256,6 +256,20 @@ def run_daily(
         vk_export_log(vk_results, vk_log_path)
         report.files_created.append(str(vk_log_path))
 
+    from smm.posting_guide import export_posting_guide
+    from smm.ready_posts import generate_ready_posts as _gen_all_ready
+
+    all_ready = _gen_all_ready(
+        days=1, seed=effective_seed, start=today, platforms=ALL_PLATFORMS
+    )
+    guide_path = export_posting_guide(
+        all_ready,
+        str(out_dir / "posting_guide.md"),
+        tg_auto=bool(publish and tg_token and tg_channel),
+        vk_auto=bool(publish and vk_token and vk_owner_id),
+    )
+    report.files_created.append(guide_path)
+
     summary_path = out_dir / "daily_summary.txt"
     summary_path.write_text(report.summary_text(), encoding="utf-8")
     report.files_created.append(str(summary_path))

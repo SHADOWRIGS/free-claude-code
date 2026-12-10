@@ -6628,3 +6628,64 @@ class TestVKPublisher:
                 os.environ["VK_ACCESS_TOKEN"] = old_token
             if old_owner is not None:
                 os.environ["VK_OWNER_ID"] = old_owner
+
+
+class TestPostingGuide:
+    def test_generate_posting_guide_has_platforms(self) -> None:
+        from smm.posting_guide import generate_posting_guide
+        from smm.ready_posts import generate_ready_posts
+
+        posts = generate_ready_posts(days=1, seed=42)
+        guide = generate_posting_guide(posts)
+        assert "# Гайд по публикации" in guide
+        assert "IG" in guide or "TT" in guide or "YT" in guide
+
+    def test_guide_marks_auto_platforms(self) -> None:
+        from smm.post_generator import ALL_PLATFORMS
+        from smm.posting_guide import generate_posting_guide
+        from smm.ready_posts import generate_ready_posts
+
+        posts = generate_ready_posts(days=1, seed=42, platforms=ALL_PLATFORMS)
+        guide = generate_posting_guide(posts, tg_auto=True, vk_auto=True)
+        assert "АВТО-ПУБЛИКАЦИЯ" in guide
+
+    def test_guide_includes_copy_paste_captions(self) -> None:
+        from smm.posting_guide import generate_posting_guide
+        from smm.ready_posts import ReadyPost
+
+        post = ReadyPost(
+            day=date(2026, 12, 10),
+            time_slot="09:00",
+            platform="instagram",
+            pillar="Cyber Security & Ethical Hacking",
+            topic="Test topic for guide",
+            format="reels",
+            caption="Copy this caption exactly",
+            visual_brief="dark style",
+            video_script="[0-3s] HOOK",
+            hashtags=["#test", "#cyber"],
+            referral_url="https://example.com",
+        )
+        guide = generate_posting_guide([post])
+        assert "Copy this caption exactly" in guide
+        assert "#test #cyber" in guide
+        assert "https://example.com" in guide
+        assert "[0-3s] HOOK" in guide
+
+    def test_export_posting_guide(self, tmp_path: Path) -> None:
+        from smm.posting_guide import export_posting_guide
+        from smm.ready_posts import generate_ready_posts
+
+        posts = generate_ready_posts(days=1, seed=42)
+        path = export_posting_guide(posts, str(tmp_path / "guide.md"))
+        from pathlib import Path as P
+
+        assert P(path).exists()
+        content = P(path).read_text()
+        assert "# Гайд по публикации" in content
+
+    def test_empty_posts(self) -> None:
+        from smm.posting_guide import generate_posting_guide
+
+        guide = generate_posting_guide([])
+        assert "Нет постов" in guide
