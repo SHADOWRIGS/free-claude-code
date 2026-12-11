@@ -6778,3 +6778,27 @@ class TestDailyReportHTML:
         assert Path(path).exists()
         content = Path(path).read_text()
         assert "Ежедневный контент-отчёт" in content
+
+
+class TestValidate:
+    def test_run_validation_all_checks(self) -> None:
+        from smm.validate import run_validation
+
+        report = run_validation()
+        assert len(report.checks) >= 6
+        assert report.passed > 0
+
+    def test_summary_format(self) -> None:
+        from smm.validate import run_validation
+
+        report = run_validation()
+        text = report.summary()
+        assert "ВАЛИДАЦИЯ" in text
+        assert "пройдено" in text
+
+    def test_content_generation_check_passes(self) -> None:
+        from smm.validate import ValidationReport, _check_content_generation
+
+        report = ValidationReport()
+        _check_content_generation(report)
+        assert report.checks[0].ok

@@ -516,6 +516,13 @@ def cmd_daily_report(args: argparse.Namespace) -> None:
     print(f"HTML-отчёт: {path}")
 
 
+def cmd_check_pipeline(_args: argparse.Namespace) -> None:
+    from smm.validate import run_validation
+
+    report = run_validation()
+    print(report.summary())
+
+
 def cmd_auto_poster(args: argparse.Namespace) -> None:
     from smm.auto_poster import (
         auto_poster_summary,
@@ -2323,6 +2330,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_dr.add_argument("--seed", type=int, default=None)
     p_dr.add_argument("--output", default="", help="Output file path")
+
+    sub.add_parser("check-pipeline", help="Validate pipeline config and components")
 
     p_ap = sub.add_parser(
         "auto-poster", help="Auto-posting config (API profiles, slots, retry)"
