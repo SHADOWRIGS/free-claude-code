@@ -160,7 +160,8 @@
 | Диспетчер уведомлений (каналы, маршрутизация, шаблоны, эскалация) | Готово | `smm/notification_dispatcher.py` |
 | Ежедневный раннер (15 постов/день на 5 платформ, пайплайн+пакеты) | Готово | `smm/daily_runner.py` |
 | CLI (92 команды, вкл. `daily`) | Готово | `smm/cli.py` |
-| Тесты | 706 passed | `tests/test_smm.py` |
+| Quickstart (одна команда — полный пакет + инструкции) | Готово | `smm/quickstart.py` |
+| Тесты | 1930 passed | `tests/test_smm.py` |
 | Платформы VK + Telegram (все модули: генерация, аналитика, A/B, ROI) | Готово | Все `smm/*.py` модули |
 | Централизованная конфигурация (smm.toml) | Готово | `smm/site_config.py` |
 | Гайд по ежедневной публикации (Markdown) | Готово | `smm/posting_guide.py` |

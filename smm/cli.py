@@ -1932,6 +1932,14 @@ def cmd_service(args: argparse.Namespace) -> None:
         print(spec.full_spec())
 
 
+def cmd_quickstart(args: argparse.Namespace) -> None:
+    from smm.quickstart import run_quickstart
+
+    out_dir = Path(args.out_dir) if args.out_dir else None
+    _report, summary = run_quickstart(out_dir=out_dir, seed=args.seed)
+    print(summary)
+
+
 def cmd_generate(args: argparse.Namespace) -> None:
     _ensure_data_dir()
     plan = generate_week_plan(days=args.days, seed=args.seed)
@@ -2332,6 +2340,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_dr.add_argument("--output", default="", help="Output file path")
 
     sub.add_parser("check-pipeline", help="Validate pipeline config and components")
+
+    p_qs = sub.add_parser(
+        "quickstart",
+        help="Full quickstart: generate content, validate, show next steps",
+    )
+    p_qs.add_argument("--seed", type=int, default=None)
+    p_qs.add_argument("--out-dir", type=str, default=None)
 
     p_ap = sub.add_parser(
         "auto-poster", help="Auto-posting config (API profiles, slots, retry)"

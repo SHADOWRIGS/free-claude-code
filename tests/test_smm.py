@@ -6802,3 +6802,24 @@ class TestValidate:
         report = ValidationReport()
         _check_content_generation(report)
         assert report.checks[0].ok
+
+
+class TestQuickstart:
+    def test_quickstart_produces_report(self, tmp_path: Path) -> None:
+        from smm.quickstart import run_quickstart
+
+        report, summary = run_quickstart(out_dir=tmp_path / "qs", seed=42)
+        assert report.total_posts > 0
+        assert "QUICKSTART" in summary
+
+    def test_quickstart_summary_has_next_steps(self, tmp_path: Path) -> None:
+        from smm.quickstart import run_quickstart
+
+        _report, summary = run_quickstart(out_dir=tmp_path / "qs", seed=42)
+        assert "ЧТО ДЕЛАТЬ ПРЯМО СЕЙЧАС" in summary
+
+    def test_quickstart_creates_files(self, tmp_path: Path) -> None:
+        from smm.quickstart import run_quickstart
+
+        report, _summary = run_quickstart(out_dir=tmp_path / "qs", seed=42)
+        assert len(report.files_created) >= 5
