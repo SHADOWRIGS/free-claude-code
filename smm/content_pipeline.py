@@ -19,7 +19,7 @@ from datetime import date
 from pathlib import Path
 
 from smm.content_pillars import PILLARS
-from smm.content_scoring import generate_scored_batch
+from smm.content_scoring import score_post
 from smm.cta_library import pick_cta
 from smm.platforms import Platform
 from smm.ready_posts import ReadyPost, generate_ready_posts
@@ -65,7 +65,6 @@ def run_pipeline(
     platforms: tuple[Platform, ...] | list[Platform] | None = None,
 ) -> PipelineResult:
     posts = generate_ready_posts(days=days, seed=seed, start=start, platforms=platforms)
-    scored = generate_scored_batch(count=len(posts), seed=seed)
 
     testimonials_by_pillar: dict[str, list[tuple[str, str]]] = {}
     for pillar in PILLARS:
@@ -74,7 +73,14 @@ def run_pipeline(
 
     enriched: list[EnrichedPost] = []
     for i, post in enumerate(posts):
-        score_val = scored[i % len(scored)].total_score if scored else 50
+        hour = int(post.time_slot.split(":")[0]) if ":" in post.time_slot else 12
+        score_val = score_post(
+            title=post.topic,
+            pillar=post.pillar,
+            platform=post.platform,
+            format_type=post.format,
+            hour=hour,
+        ).total_score
         stage = STAGE_CYCLE[i % 3]
         cta = pick_cta(stage=stage, platform=post.platform, seed=(seed or 0) + i)
 
