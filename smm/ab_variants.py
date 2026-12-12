@@ -74,7 +74,7 @@ class ABPost:
 def _pick_two_hooks(slot: PostSlot) -> tuple[str, str]:
     keyword = _pillar_short(slot.pillar)
     extended = [
-        h.format(keyword=keyword) if "{keyword}" in h else h for h in HOOKS_EXTENDED
+        h.format(keyword=keyword, year=date.today().year) for h in HOOKS_EXTENDED
     ]
     pool = [slot.hook, *extended[:15]]
     chosen = random.sample(pool, min(2, len(pool)))

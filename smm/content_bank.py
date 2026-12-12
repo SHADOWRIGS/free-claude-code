@@ -20,7 +20,7 @@ HOOKS_EXTENDED: list[str] = [
     "Секрет, который не расскажут на обычных курсах.",
     "Ты точно не знал, что {keyword} умеет это.",
     "Бесплатно vs Платно: что реально работает в {keyword}",
-    "Топ-инструмент для {keyword} в 2024 году",
+    "Топ-инструмент для {keyword} в {year} году",
     "Этот гаджет за $10 заменяет оборудование за $500",
     "Только не делай ЭТО в {keyword}. Серьёзно.",
     "Мой путь от нуля до профи в {keyword}",
@@ -196,14 +196,18 @@ PROBLEMS_BY_NICHE: dict[str, list[str]] = {
 }
 
 
+def _fmt_hook(template: str, keyword: str) -> str:
+    from datetime import date
+
+    return template.format(keyword=keyword, year=date.today().year)
+
+
 def get_hooks(keyword: str, count: int = 5) -> list[str]:
     import random
 
     templates = list(HOOKS_EXTENDED)
     random.shuffle(templates)
-    return [
-        t.format(keyword=keyword) if "{keyword}" in t else t for t in templates[:count]
-    ]
+    return [_fmt_hook(t, keyword) for t in templates[:count]]
 
 
 def get_ctas(product_type: str, count: int = 3) -> list[str]:

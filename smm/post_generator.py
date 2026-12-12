@@ -42,7 +42,7 @@ HOOKS_TEMPLATES = [
     "Секрет, который не расскажут на обычных курсах.",
     "Ты точно не знал, что {keyword} умеет это.",
     "Бесплатно vs Платно: что реально работает в {keyword}",
-    "Топ-инструмент для {keyword} в 2024 году",
+    "Топ-инструмент для {keyword} в {year} году",
     "Этот гаджет за $10 заменяет оборудование за $500",
 ]
 
@@ -81,7 +81,7 @@ FORMATS_BY_PLATFORM: dict[Platform, list[str]] = {
 def _pick_hook(topic: str, pillar: ContentPillar) -> str:
     keyword = pillar.name.split("/")[0].strip().split("&")[0].strip()
     template = random.choice(HOOKS_TEMPLATES)
-    return template.format(keyword=keyword) if "{keyword}" in template else template
+    return template.format(keyword=keyword, year=date.today().year)
 
 
 def _pick_cta(pillar: ContentPillar) -> str:

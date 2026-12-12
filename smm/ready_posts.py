@@ -331,14 +331,15 @@ _PLATFORM_HOOKS: dict[str, list[str]] = {
 }
 
 
+def _fmt_hook(template: str, keyword: str) -> str:
+    return template.format(keyword=keyword, year=date.today().year)
+
+
 def _pick_hook(slot: PostSlot) -> str:
     keyword = _pillar_short(slot.pillar)
-    extended = [
-        h.format(keyword=keyword) if "{keyword}" in h else h for h in HOOKS_EXTENDED
-    ]
+    extended = [_fmt_hook(h, keyword) for h in HOOKS_EXTENDED]
     platform_hooks = [
-        h.format(keyword=keyword) if "{keyword}" in h else h
-        for h in _PLATFORM_HOOKS.get(slot.platform.value, [])
+        _fmt_hook(h, keyword) for h in _PLATFORM_HOOKS.get(slot.platform.value, [])
     ]
     pool = [slot.hook, *platform_hooks, *extended]
     return random.choice(pool)
