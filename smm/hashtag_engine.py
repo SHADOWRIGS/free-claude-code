@@ -203,6 +203,169 @@ HASHTAG_POOLS: dict[str, dict[str, list[str]]] = {
     },
 }
 
+RUSSIAN_HASHTAG_POOLS: dict[str, dict[str, list[str]]] = {
+    "Cyber Security & Ethical Hacking": {
+        "high": [
+            "#кибербезопасность",
+            "#хакинг",
+            "#программирование",
+            "#айти",
+            "#технологии",
+            "#разработка",
+            "#инфобез",
+            "#безопасность",
+        ],
+        "mid": [
+            "#этичныйхакинг",
+            "#пентест",
+            "#багбаунти",
+            "#взлом",
+            "#хакер",
+            "#информационнаябезопасность",
+            "#линукс",
+            "#питон",
+        ],
+        "niche": [
+            "#каликсеро",
+            "#каликсеросигнал",
+            "#бурпсюит",
+            "#метасплоит",
+            "#кибербез",
+            "#owasp10",
+            "#sqlинъекция",
+            "#реверсинг",
+        ],
+    },
+    "Blue Team / Defensive Security": {
+        "high": [
+            "#кибербезопасность",
+            "#инфобез",
+            "#айти",
+            "#безопасность",
+            "#облако",
+            "#девопс",
+            "#сисадмин",
+            "#сети",
+        ],
+        "mid": [
+            "#блютим",
+            "#соц",
+            "#сием",
+            "#мониторинг",
+            "#инцидент",
+            "#реагирование",
+            "#защита",
+            "#киберзащита",
+        ],
+        "niche": [
+            "#сплънк",
+            "#эластик",
+            "#сигма",
+            "#митра",
+            "#ибшник",
+            "#аудитбезопасности",
+            "#логи",
+            "#форензика",
+        ],
+    },
+    "Red Team / Offensive Security": {
+        "high": [
+            "#кибербезопасность",
+            "#хакинг",
+            "#инфобез",
+            "#безопасность",
+            "#линукс",
+            "#питон",
+            "#технологии",
+            "#программирование",
+        ],
+        "mid": [
+            "#редтим",
+            "#пентест",
+            "#наступательная",
+            "#эксплоит",
+            "#багбаунти",
+            "#соцтех",
+            "#фишинг",
+            "#привэск",
+        ],
+        "niche": [
+            "#кобальт",
+            "#мимикатс",
+            "#хашкэт",
+            "#снифер",
+            "#латеральное",
+            "#бэкдор",
+            "#шеллкод",
+            "#адатака",
+        ],
+    },
+    "Machine Learning & AI": {
+        "high": [
+            "#ии",
+            "#нейросеть",
+            "#машинноеобучение",
+            "#датасайнс",
+            "#питон",
+            "#технологии",
+            "#программирование",
+            "#искусственныйинтеллект",
+        ],
+        "mid": [
+            "#глубокоеобучение",
+            "#нлп",
+            "#компьютерноезрение",
+            "#чатгпт",
+            "#генеративныйии",
+            "#млопс",
+            "#большиеданные",
+            "#аналитика",
+        ],
+        "niche": [
+            "#промптинжиниринг",
+            "#файнтюнинг",
+            "#рагсистема",
+            "#лангчейн",
+            "#ииагент",
+            "#эмбеддинги",
+            "#локальнаямодель",
+            "#стабилдиффузия",
+        ],
+    },
+    "AliExpress - Гаджеты": {
+        "high": [
+            "#гаджеты",
+            "#технологии",
+            "#алиэкспресс",
+            "#обзор",
+            "#распаковка",
+            "#бюджетно",
+            "#техника",
+            "#покупки",
+        ],
+        "mid": [
+            "#хакергаджеты",
+            "#техгаджеты",
+            "#находкиалиэкспресс",
+            "#бюджетнаятехника",
+            "#скидки",
+            "#подборка",
+            "#топгаджетов",
+            "#лучшеесалиэкспресс",
+        ],
+        "niche": [
+            "#флипперзеро",
+            "#вайфаиадаптер",
+            "#esp32проект",
+            "#малинка",
+            "#ардуино",
+            "#сдрприёмник",
+            "#хакерскийнабор",
+            "#сетевоеоборудование",
+        ],
+    },
+}
+
 
 @dataclass(frozen=True, slots=True)
 class HashtagSet:
@@ -223,6 +386,22 @@ class HashtagSet:
         return len(self.all_tags)
 
 
+def _resolve_pool(
+    pillar_name: str,
+    pools: dict[str, dict[str, list[str]]],
+) -> dict[str, list[str]]:
+    pool = pools.get(pillar_name)
+    if pool is None:
+        for key in pools:
+            if key.lower().startswith(pillar_name.lower()[:10]):
+                pool = pools[key]
+                break
+    if pool is None:
+        first_key = next(iter(pools))
+        pool = pools[first_key]
+    return pool
+
+
 def generate_hashtags(
     pillar_name: str,
     count: int = 15,
@@ -230,22 +409,27 @@ def generate_hashtags(
     mid_ratio: float = 0.4,
     niche_ratio: float = 0.3,
     seed: int | None = None,
+    *,
+    locale: str = "mix",
 ) -> HashtagSet:
     if seed is not None:
         random.seed(seed)
 
-    pool = HASHTAG_POOLS.get(pillar_name)
-    if pool is None:
-        for key in HASHTAG_POOLS:
-            if key.lower().startswith(pillar_name.lower()[:10]):
-                pool = HASHTAG_POOLS[key]
-                break
-    if pool is None:
-        pool = HASHTAG_POOLS["Cyber Security & Ethical Hacking"]
+    en_pool = _resolve_pool(pillar_name, HASHTAG_POOLS)
+    ru_pool = _resolve_pool(pillar_name, RUSSIAN_HASHTAG_POOLS)
 
     n_high = max(1, round(count * high_ratio))
     n_niche = max(1, round(count * niche_ratio))
     n_mid = count - n_high - n_niche
+
+    if locale == "ru":
+        pool = ru_pool
+    elif locale == "en":
+        pool = en_pool
+    else:
+        pool = {
+            tier: en_pool[tier] + ru_pool[tier] for tier in ("high", "mid", "niche")
+        }
 
     high = random.sample(pool["high"], min(n_high, len(pool["high"])))
     mid = random.sample(pool["mid"], min(n_mid, len(pool["mid"])))
@@ -255,18 +439,30 @@ def generate_hashtags(
 
 
 def hashtag_report(pillar_name: str) -> str:
-    pool = HASHTAG_POOLS.get(pillar_name)
-    if pool is None:
+    en_pool = HASHTAG_POOLS.get(pillar_name)
+    ru_pool = RUSSIAN_HASHTAG_POOLS.get(pillar_name)
+    if en_pool is None and ru_pool is None:
         return f"Нет пула хештегов для «{pillar_name}»"
 
+    tier_label = {
+        "high": "Высокочастотные",
+        "mid": "Среднечастотные",
+        "niche": "Нишевые",
+    }
     lines = [f"Хештег-пул для «{pillar_name}»:\n"]
-    for tier, tags in pool.items():
-        label = {
-            "high": "Высокочастотные",
-            "mid": "Среднечастотные",
-            "niche": "Нишевые",
-        }
-        lines.append(f"  {label.get(tier, tier)} ({len(tags)}):")
-        lines.append(f"    {' '.join(tags)}")
-    lines.append(f"\n  Всего: {sum(len(t) for t in pool.values())} тегов")
+
+    for lang, pool, header in (
+        ("EN", en_pool, "  Английские:"),
+        ("RU", ru_pool, "  Русские:"),
+    ):
+        if pool is None:
+            continue
+        lines.append(header)
+        for tier, tags in pool.items():
+            lines.append(f"    {tier_label.get(tier, tier)} ({len(tags)}):")
+            lines.append(f"      {' '.join(tags)}")
+        lines.append(f"    Итого {lang}: {sum(len(t) for t in pool.values())} тегов")
+
+    total = sum(len(t) for p in (en_pool, ru_pool) if p for t in p.values())
+    lines.append(f"\n  Всего: {total} тегов (EN + RU)")
     return "\n".join(lines)

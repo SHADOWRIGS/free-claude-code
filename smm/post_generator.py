@@ -107,12 +107,16 @@ def _build_body(topic: str, pillar: ContentPillar, platform: Platform) -> str:
     return "\n".join(body_lines)
 
 
+_RU_LOCALE_PLATFORMS = {Platform.VK, Platform.TELEGRAM}
+
+
 def _pick_hashtags(pillar: ContentPillar, platform: Platform) -> list[str]:
     spec = PLATFORM_SPECS[platform]
     max_tags = spec.hashtag_range[1]
+    locale = "ru" if platform in _RU_LOCALE_PLATFORMS else "mix"
 
     if pillar.name in HASHTAG_POOLS:
-        ht = generate_hashtags(pillar.name, count=max_tags)
+        ht = generate_hashtags(pillar.name, count=max_tags, locale=locale)
         return ht.all_tags
 
     combined = pillar.hashtags_ru + pillar.hashtags_en
