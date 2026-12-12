@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import random
 from dataclasses import dataclass
+from datetime import date
 from typing import Any
 
 POLLS_BY_PILLAR: dict[str, list[dict[str, Any]]] = {
@@ -37,7 +38,7 @@ POLLS_BY_PILLAR: dict[str, list[dict[str, Any]]] = {
     ],
     "Blue Team / Defensive Security": [
         {
-            "question": "Лучший SIEM в 2024?",
+            "question": f"Лучший SIEM в {date.today().year}?",
             "options": ["Splunk", "Elastic SIEM", "QRadar", "Sentinel"],
         },
         {

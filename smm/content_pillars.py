@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import date
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,7 +29,7 @@ PILLARS: list[ContentPillar] = [
             "5 инструментов для пентеста, которые должен знать каждый",
             "Как хакеры взламывают Wi-Fi за 5 минут (и как защититься)",
             "OSINT: как найти информацию о любом человеке в интернете",
-            "Топ-10 уязвимостей веб-приложений (OWASP 2024)",
+            f"Топ-10 уязвимостей веб-приложений (OWASP {date.today().year})",
             "Как начать карьеру в кибербезопасности с нуля",
             "Burp Suite: полный гайд для начинающих",
             "SQL-инъекции: как это работает и как защититься",
@@ -154,7 +155,7 @@ PILLARS: list[ContentPillar] = [
         referral_label="Курс Machine Learning & AI",
         topics=[
             "Нейросети за 10 минут: как это работает",
-            "Python для ML: с чего начать в 2024",
+            f"Python для ML: с чего начать в {date.today().year}",
             "ChatGPT vs Claude vs Gemini: большое сравнение",
             "Как обучить свою нейросеть с нуля",
             "RAG: как сделать AI который знает ваши документы",
@@ -165,7 +166,7 @@ PILLARS: list[ContentPillar] = [
             "Stable Diffusion: генерация изображений на своем GPU",
             "LangChain: создание AI-приложений",
             "Prompt Engineering: как правильно общаться с AI",
-            "TensorFlow vs PyTorch: что выбрать в 2024",
+            f"TensorFlow vs PyTorch: что выбрать в {date.today().year}",
             "Data Science: roadmap для карьеры",
             "AutoML: машинное обучение без кода",
             "Топ-10 AI-инструментов для продуктивности",

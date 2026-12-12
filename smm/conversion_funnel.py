@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 
 from smm.content_pillars import PILLARS
@@ -184,7 +185,7 @@ PILLAR_FUNNELS: dict[str, dict[str, dict[str, list[str]]]] = {
                 "Сравниваю 5 SDR-приёмников с AliExpress",
                 "Полный гайд: собираем набор пентестера за $100",
                 "Тест Flipper Zero альтернатив: что работает?",
-                "WiFi-адаптеры для Kali: какой купить в 2024?",
+                f"WiFi-адаптеры для Kali: какой купить в {date.today().year}?",
             ],
             "formats": ["tutorial", "long_video", "carousel"],
             "cta": ["Все ссылки на гаджеты — в описании"],
@@ -211,7 +212,7 @@ LEAD_MAGNETS: dict[str, list[dict[str, str]]] = {
             "description": "Пошаговый чеклист для самостоятельного аудита",
         },
         {
-            "name": "ТОП-20 инструментов пентестера 2024",
+            "name": f"ТОП-20 инструментов пентестера {date.today().year}",
             "type": "pdf",
             "description": "Подборка лучших бесплатных инструментов",
         },

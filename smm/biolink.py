@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import html as html_mod
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 
 
@@ -256,7 +257,7 @@ body {{
       Написать в Telegram
     </a>
 
-    <div class="footer">{_esc(page.brand)} &copy; 2024</div>
+    <div class="footer">{_esc(page.brand)} &copy; {date.today().year}</div>
   </div>
 </body>
 </html>"""

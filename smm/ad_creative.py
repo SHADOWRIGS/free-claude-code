@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 
 AD_PLATFORMS: tuple[str, ...] = ("meta", "tiktok", "youtube")
@@ -90,7 +91,7 @@ AD_COPIES: list[dict[str, str]] = [
     },
     {
         "pillar": "AliExpress — Гаджеты",
-        "headline": "Топ гаджетов для хакеров 2024",
+        "headline": f"Топ гаджетов для хакеров {date.today().year}",
         "body": (
             "WiFi-адаптеры, SDR, Rubber Ducky.\n"
             "Проверенные продавцы.\n"
