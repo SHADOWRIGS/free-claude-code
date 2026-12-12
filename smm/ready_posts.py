@@ -249,8 +249,19 @@ FORMAT_LABELS: dict[str, str] = {
     "static_post": "статичная картинка 1080x1080",
     "short_video": "вертикальное видео 9:16, до 60с",
     "duet": "дуэт-видео 9:16",
+    "stitch": "стич-видео 9:16",
+    "live": "прямой эфир",
     "shorts": "Shorts 9:16, до 60с",
     "full_video": "горизонтальное 16:9, 8-15 мин",
+    "community_post": "текст + изображение, сообщество",
+    "post": "пост ВКонтакте, 1080x1080",
+    "clip": "VK Клип 9:16, до 60с",
+    "story": "VK Сторис 1080x1920",
+    "article": "статья ВКонтакте",
+    "text_post": "текстовый пост Telegram",
+    "media_post": "медиа-пост Telegram (фото/видео)",
+    "poll": "опрос Telegram",
+    "quiz": "квиз Telegram",
 }
 
 
@@ -288,18 +299,55 @@ def _pillar_short(pillar: ContentPillar) -> str:
     return pillar.name.split("/")[0].strip().split("&")[0].strip().split("-")[0].strip()
 
 
+_PLATFORM_HOOKS: dict[str, list[str]] = {
+    "tiktok": [
+        "POV: ты {keyword}-специалист и видишь это впервые",
+        "Вот почему {keyword} — самый востребованный навык",
+        "Залипательный разбор {keyword} за 30 секунд",
+        "Досмотри до конца — будет неожиданно",
+        "Этот {keyword}-трюк взорвал мне мозг",
+    ],
+    "youtube": [
+        "Полный разбор {keyword} — от нуля до про",
+        "{keyword}: всё, что нужно знать в одном видео",
+        "Почему все говорят про {keyword}? Объясняю",
+        "Я протестировал ВСЁ. Вот результаты по {keyword}",
+        "{keyword} за 10 минут — ты будешь знать больше 90%",
+    ],
+    "telegram": [
+        "{keyword} — разбор для практиков",
+        "Сегодня про {keyword}: коротко и по делу",
+        "Факт дня: {keyword} может больше, чем ты думаешь",
+        "Мини-гайд по {keyword} — сохраняй",
+        "Разбираем {keyword} без воды",
+    ],
+    "vk": [
+        "Подборка по {keyword} — сохраняй к себе",
+        "{keyword}: разбираемся вместе в комментариях",
+        "Пост-разбор: {keyword} простыми словами",
+        "Кто уже пробовал {keyword}? Делитесь опытом",
+        "Объясняю {keyword} так, чтобы понял каждый",
+    ],
+}
+
+
 def _pick_hook(slot: PostSlot) -> str:
     keyword = _pillar_short(slot.pillar)
     extended = [
         h.format(keyword=keyword) if "{keyword}" in h else h for h in HOOKS_EXTENDED
     ]
-    return random.choice([slot.hook, *extended[:10]])
+    platform_hooks = [
+        h.format(keyword=keyword) if "{keyword}" in h else h
+        for h in _PLATFORM_HOOKS.get(slot.platform.value, [])
+    ]
+    pool = [slot.hook, *platform_hooks, *extended]
+    return random.choice(pool)
 
 
 def _pick_cta(slot: PostSlot) -> str:
     is_referral = slot.pillar.product == "referral"
     extended = CTA_REFERRAL_EXTENDED if is_referral else CTA_COURSE_EXTENDED
-    return random.choice([slot.cta, *extended[:5]])
+    return random.choice([slot.cta, *extended])
 
 
 _BIO_LINK_PHRASES = tuple(
