@@ -71,8 +71,8 @@ CTA_ENGAGE = [
 
 FORMATS_BY_PLATFORM: dict[Platform, list[str]] = {
     Platform.INSTAGRAM: ["reels", "carousel", "stories", "static_post"],
-    Platform.TIKTOK: ["short_video", "short_video", "short_video", "duet"],
-    Platform.YOUTUBE: ["shorts", "shorts", "full_video", "shorts"],
+    Platform.TIKTOK: ["short_video", "duet", "stitch"],
+    Platform.YOUTUBE: ["shorts", "full_video", "community_post"],
     Platform.VK: ["post", "clip", "story", "article"],
     Platform.TELEGRAM: ["text_post", "media_post", "poll", "quiz"],
 }
