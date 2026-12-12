@@ -302,6 +302,27 @@ def _pick_cta(slot: PostSlot) -> str:
     return random.choice([slot.cta, *extended[:5]])
 
 
+_BIO_LINK_PHRASES = (
+    "ссылка в био",
+    "ссылке в био",
+    "ссылка в шапке",
+    "ссылке в шапке",
+    "ссылка в описании",
+    "ссылке в описании",
+    "ссылка в профиле",
+    "ссылке в профиле",
+    "ссылка на курс в описании",
+    "ссылка на курс в шапке",
+    "ссылку на курс в описании",
+    "ссылке на курс в описании",
+    "в шапке профиля",
+    "в описании профиля",
+    "курс в шапке",
+)
+
+_INLINE_LINK_PLATFORMS = {"telegram", "vk"}
+
+
 def _build_caption(slot: PostSlot) -> str:
     is_referral = slot.pillar.product == "referral"
     templates = CAPTION_TEMPLATES_REFERRAL if is_referral else CAPTION_TEMPLATES_COURSE
@@ -309,7 +330,7 @@ def _build_caption(slot: PostSlot) -> str:
     hashtags_str = " ".join(slot.hashtags)
     hook = _pick_hook(slot)
     cta = _pick_cta(slot)
-    return tpl.format(
+    caption = tpl.format(
         hook=hook,
         topic=slot.topic,
         topic_lower=slot.topic.lower() if slot.topic[0].isupper() else slot.topic,
@@ -317,6 +338,36 @@ def _build_caption(slot: PostSlot) -> str:
         cta=cta,
         hashtags=hashtags_str,
     )
+
+    if slot.platform.value in _INLINE_LINK_PLATFORMS and slot.referral_url:
+        cleaned_lines: list[str] = []
+        for line in caption.split("\n"):
+            line_lower = line.lower()
+            has_bio_phrase = False
+            for phrase in _BIO_LINK_PHRASES:
+                if phrase in line_lower:
+                    has_bio_phrase = True
+                    break
+            if has_bio_phrase:
+                stripped = line
+                for phrase in _BIO_LINK_PHRASES:
+                    idx = stripped.lower().find(phrase)
+                    if idx != -1:
+                        _trim = set(" —–-:.,!;")
+                        before = stripped[:idx]
+                        while before and before[-1] in _trim:
+                            before = before[:-1]
+                        after = stripped[idx + len(phrase) :]
+                        while after and after[0] in _trim:
+                            after = after[1:]
+                        stripped = (before + " " + after).strip() if before else after
+                if stripped:
+                    cleaned_lines.append(stripped)
+            else:
+                cleaned_lines.append(line)
+        caption = "\n".join(cleaned_lines).rstrip() + f"\n\n{slot.referral_url}"
+
+    return caption
 
 
 def _build_visual_brief(slot: PostSlot) -> str:
