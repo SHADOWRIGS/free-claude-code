@@ -421,6 +421,39 @@ _BIO_LINK_PHRASES = tuple(
 
 _INLINE_LINK_PLATFORMS = {"telegram", "vk"}
 
+_ENGAGEMENT_BOOSTERS: dict[str, list[str]] = {
+    "instagram": [
+        "\n\nСохрани, чтобы не потерять!",
+        "\n\nОтправь другу, которому это нужно!",
+        "\n\nКакой пункт для тебя самый полезный? Пиши в комментах",
+        "\n\nСогласен? Ставь лайк. Не согласен — пиши почему",
+        "\n\nА ты уже пробовал? Расскажи в комментариях",
+    ],
+    "tiktok": [
+        "\n\nДосмотрел? Ставь лайк!",
+        "\n\nОтправь другу-айтишнику!",
+        "\n\nА ты знал? Пиши в комментах!",
+        "\n\nКакой способ выбираешь ты? Комменты",
+        "\n\nПодписывайся, чтобы не пропустить часть 2!",
+    ],
+    "youtube": [
+        "\n\nСтавь лайк и подпишись — впереди ещё больше разборов!",
+        "\n\nНапиши в комментариях, какую тему разобрать следующей",
+        "\n\nЕсли было полезно — поделись с другом!",
+        "\n\nКолокольчик нажал? Не пропустишь новые видео!",
+    ],
+    "vk": [
+        "\n\nА что думаете вы? Пишите в комментариях",
+        "\n\nСохраняйте к себе на стену!",
+        "\n\nКто уже пробовал? Делитесь результатами",
+        "\n\nСтавьте лайк, если было полезно",
+    ],
+    "telegram": [
+        "\n\nБыло полезно? Поделись с коллегами",
+        "\n\nЧто думаете? Обсуждаем в комментариях",
+    ],
+}
+
 
 def _build_caption(slot: PostSlot) -> str:
     is_referral = slot.pillar.product == "referral"
@@ -437,6 +470,10 @@ def _build_caption(slot: PostSlot) -> str:
         cta=cta,
         hashtags=hashtags_str,
     )
+
+    boosters = _ENGAGEMENT_BOOSTERS.get(slot.platform.value)
+    if boosters:
+        caption = caption.rstrip() + random.choice(boosters) + "\n"
 
     if slot.platform.value in _INLINE_LINK_PLATFORMS and slot.referral_url:
         cleaned_lines: list[str] = []
