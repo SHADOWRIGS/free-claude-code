@@ -304,7 +304,9 @@ def run_daily(
     val_path.write_text(json.dumps(val_data, ensure_ascii=False, indent=2))
     report.files_created.append(str(val_path))
 
-    ab_posts = generate_ab_posts(days=1, seed=effective_seed, start=today)
+    ab_posts = generate_ab_posts(
+        days=1, seed=effective_seed, start=today, platforms=ALL_PLATFORMS
+    )
     ab_path = export_ab_json(ab_posts, out_dir / "ab_variants.json")
     report.files_created.append(str(ab_path))
 

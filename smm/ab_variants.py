@@ -21,6 +21,7 @@ from smm.content_bank import (
     CTA_REFERRAL_EXTENDED,
     HOOKS_EXTENDED,
 )
+from smm.platforms import Platform
 from smm.post_generator import PostSlot, generate_week_plan
 from smm.ready_posts import (
     CAPTION_TEMPLATES_COURSE,
@@ -114,8 +115,9 @@ def generate_ab_posts(
     days: int = 7,
     seed: int | None = None,
     start: date | None = None,
+    platforms: tuple[Platform, ...] | list[Platform] | None = None,
 ) -> list[ABPost]:
-    plan = generate_week_plan(start=start, days=days, seed=seed)
+    plan = generate_week_plan(start=start, days=days, seed=seed, platforms=platforms)
     if seed is not None:
         random.seed(seed + 2000)
 
