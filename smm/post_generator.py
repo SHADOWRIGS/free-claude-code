@@ -125,13 +125,22 @@ def _pick_hashtags(pillar: ContentPillar, platform: Platform) -> list[str]:
 
 
 def _referral_url(pillar: ContentPillar, platform: Platform) -> str:
+    from urllib.parse import urlencode
+
     from smm.site_config import get_config
 
     base_urls = get_config().all_base_urls()
     base = base_urls.get(pillar.referral_label, "")
-    if base:
-        return f"{base}?utm_source={platform.value}&utm_medium=social&utm_campaign={pillar.name.lower().replace(' ', '-').replace('/', '-')}"
-    return ""
+    if not base:
+        return ""
+    slug = pillar.name.lower().replace(" ", "-").replace("/", "-").replace("&", "and")
+    yyyymm = date.today().strftime("%Y%m")
+    params = {
+        "utm_source": platform.value,
+        "utm_medium": "social",
+        "utm_campaign": f"{slug}_{yyyymm}",
+    }
+    return f"{base}?{urlencode(params)}"
 
 
 DEFAULT_PLATFORMS: tuple[Platform, ...] = (
