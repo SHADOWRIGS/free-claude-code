@@ -267,8 +267,12 @@ def run_daily(
     series_path = export_series_json(all_series, out_dir / "content_series.json")
     report.files_created.append(str(series_path))
 
+    from smm.ab_variants import export_ab_json, generate_ab_posts
+    from smm.caption_validator import validate_posts
+    from smm.email_sequences import export_emails_json, generate_all_emails
     from smm.posting_guide import export_posting_guide
     from smm.ready_posts import generate_ready_posts as _gen_all_ready
+    from smm.utm_builder import export_utm_json, generate_utm_builder
 
     all_ready = _gen_all_ready(
         days=1, seed=effective_seed, start=today, platforms=ALL_PLATFORMS
@@ -280,6 +284,37 @@ def run_daily(
         vk_auto=bool(publish and vk_token and vk_owner_id),
     )
     report.files_created.append(guide_path)
+
+    validation = validate_posts(all_ready)
+    val_data = {
+        "total": validation.total,
+        "passed": validation.passed,
+        "failed": validation.failed,
+        "ok": validation.ok,
+        "errors": [
+            {"index": e.post_index, "field": e.field, "message": e.message}
+            for e in validation.errors
+        ],
+        "warnings": [
+            {"index": w.post_index, "field": w.field, "message": w.message}
+            for w in validation.warnings
+        ],
+    }
+    val_path = out_dir / "validation_report.json"
+    val_path.write_text(json.dumps(val_data, ensure_ascii=False, indent=2))
+    report.files_created.append(str(val_path))
+
+    ab_posts = generate_ab_posts(days=1, seed=effective_seed, start=today)
+    ab_path = export_ab_json(ab_posts, out_dir / "ab_variants.json")
+    report.files_created.append(str(ab_path))
+
+    all_emails = generate_all_emails()
+    emails_path = export_emails_json(all_emails, out_dir / "email_sequences.json")
+    report.files_created.append(str(emails_path))
+
+    utm = generate_utm_builder()
+    utm_path = export_utm_json(utm, out_dir / "utm_links.json")
+    report.files_created.append(str(utm_path))
 
     from smm.daily_report_html import export_daily_report_html
 

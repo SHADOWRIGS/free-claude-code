@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -152,7 +153,8 @@ def generate_utm_builder() -> UTMBuilder:
     for b in base_urls:
         for ct in campaign_types[:2]:
             for plat in platforms[:3]:
-                campaign_name = f"{b.short_alias}_{ct.type}_202611"
+                yyyymm = date.today().strftime("%Y%m")
+                campaign_name = f"{b.short_alias}_{ct.type}_{yyyymm}"
                 full_url = _build_utm_url(b.url, plat, ct.medium, campaign_name)
                 sample_links.append(
                     UTMLink(
