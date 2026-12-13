@@ -256,6 +256,12 @@ def run_daily(
         vk_export_log(vk_results, vk_log_path)
         report.files_created.append(str(vk_log_path))
 
+    from smm.cross_promo import export_promos_json, generate_cross_promos
+
+    promos = generate_cross_promos(seed=effective_seed)
+    promo_path = export_promos_json(promos, out_dir / "cross_promo.json")
+    report.files_created.append(str(promo_path))
+
     from smm.posting_guide import export_posting_guide
     from smm.ready_posts import generate_ready_posts as _gen_all_ready
 
