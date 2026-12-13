@@ -4810,8 +4810,8 @@ class TestUTMBuilder:
         ub = generate_utm_builder()
         assert len(ub.base_urls) == 5
         assert len(ub.campaign_types) == 5
-        assert len(ub.platforms) == 5
-        assert ub.total_combinations == 125
+        assert len(ub.platforms) == 6
+        assert ub.total_combinations == 150
 
     def test_sample_links_have_utm(self) -> None:
         from smm.utm_builder import generate_utm_builder
@@ -4854,7 +4854,7 @@ class TestUTMBuilder:
         assert p.exists()
         data = json.loads(p.read_text(encoding="utf-8"))
         assert len(data["sample_links"]) == 30
-        assert data["total_combinations"] == 125
+        assert data["total_combinations"] == 150
 
     def test_export_txt(self, tmp_path: Path) -> None:
         from smm.utm_builder import export_utm_txt, generate_utm_builder
@@ -4872,7 +4872,7 @@ class TestUTMBuilder:
         ub = generate_utm_builder()
         s = utm_summary(ub)
         assert "5 базовых" in s
-        assert "125 комбинаций" in s
+        assert "150 комбинаций" in s
 
 
 class TestSeasonalCalendar:

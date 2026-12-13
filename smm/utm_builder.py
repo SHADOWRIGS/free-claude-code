@@ -50,7 +50,7 @@ def _base_urls() -> list[dict[str, str]]:
     ]
 
 
-PLATFORMS: list[str] = ["instagram", "tiktok", "youtube", "telegram", "email"]
+PLATFORMS: list[str] = ["instagram", "tiktok", "youtube", "vk", "telegram", "email"]
 
 CAMPAIGN_TYPES: list[dict[str, str]] = [
     {
