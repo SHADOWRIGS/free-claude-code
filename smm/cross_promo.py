@@ -20,11 +20,19 @@ PROMO_ROUTES = (
     ("instagram", "tiktok"),
     ("tiktok", "instagram"),
     ("youtube", "instagram"),
+    ("vk", "youtube"),
+    ("vk", "telegram"),
+    ("telegram", "youtube"),
+    ("telegram", "vk"),
     ("instagram", "course"),
     ("tiktok", "course"),
     ("youtube", "course"),
+    ("vk", "course"),
+    ("telegram", "course"),
     ("instagram", "referral"),
     ("tiktok", "referral"),
+    ("vk", "referral"),
+    ("telegram", "referral"),
 )
 
 
@@ -118,6 +126,68 @@ ROUTE_TEMPLATES: dict[tuple[str, str], dict[str, str]] = {
         "AliExpress, проверенный продавец.\n\n"
         "Ссылка в профиле",
         "cta": "Ссылка в профиле — покупай!",
+    },
+    ("vk", "youtube"): {
+        "hook": "Полный разбор — на YouTube-канале",
+        "caption_tpl": "В посте — ключевые тезисы. А на YouTube — "
+        "полный {duration}-минутный разбор с демонстрацией.\n\n"
+        "Тема: {topic}\n\n"
+        "youtube.com/@shadowrigs — подписывайтесь!",
+        "cta": "Смотреть на YouTube: youtube.com/@shadowrigs",
+    },
+    ("vk", "telegram"): {
+        "hook": "Ещё больше контента — в Telegram",
+        "caption_tpl": "Нравится контент по {topic}?\n\n"
+        "В Telegram-канале — ежедневные посты, быстрые советы "
+        "и материалы, которых нет здесь.\n\n"
+        "Подписывайтесь: t.me/shadowrigs",
+        "cta": "Telegram: t.me/shadowrigs",
+    },
+    ("telegram", "youtube"): {
+        "hook": "Подробный разбор — на YouTube",
+        "caption_tpl": "Это была выжимка! Полный {duration}-минутный "
+        "видеоразбор по {topic} уже на YouTube.\n\n"
+        "youtube.com/@shadowrigs",
+        "cta": "Смотреть на YouTube",
+    },
+    ("telegram", "vk"): {
+        "hook": "Обсуждение — в VK",
+        "caption_tpl": "Хотите обсудить {topic} с сообществом?\n\n"
+        "В VK-группе — комментарии, опросы и обсуждения "
+        "с единомышленниками.\n\n"
+        "vk.com/shadowrigs",
+        "cta": "Вступить в группу VK",
+    },
+    ("vk", "course"): {
+        "hook": "Хотите освоить это профессионально?",
+        "caption_tpl": "Этот пост — малая часть программы курса.\n\n"
+        "Полный курс по {topic}:\n"
+        "- Теория + практические задания\n"
+        "- Менторство и код-ревью\n"
+        "- Сертификат по окончании\n\n"
+        "Подробности и запись по ссылке ниже",
+        "cta": "Записаться на курс",
+    },
+    ("telegram", "course"): {
+        "hook": "Из подписчика — в профессионала",
+        "caption_tpl": "Нравятся посты по {topic}?\n"
+        "На курсе ты освоишь это на уровне {level} за 3 месяца.\n\n"
+        "Программа, отзывы и запись — по ссылке ниже",
+        "cta": "Подробнее о курсе",
+    },
+    ("vk", "referral"): {
+        "hook": "Гаджет из поста — со скидкой",
+        "caption_tpl": "Спрашивали, где взять {gadget}?\n\n"
+        "AliExpress, проверенный продавец. Скидка для подписчиков.\n\n"
+        "Ссылка ниже — проверено лично!",
+        "cta": "Купить со скидкой",
+    },
+    ("telegram", "referral"): {
+        "hook": "Ссылка на гаджет — прямо здесь",
+        "caption_tpl": "Этот {gadget} за копейки работает не хуже оригинала.\n\n"
+        "Проверенный продавец на AliExpress.\n\n"
+        "Ссылка ниже — пользуйтесь!",
+        "cta": "Купить на AliExpress",
     },
 }
 

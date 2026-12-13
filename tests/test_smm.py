@@ -2556,7 +2556,7 @@ class TestCrossPromo:
         from smm.cross_promo import generate_cross_promos
 
         promos = generate_cross_promos(seed=42)
-        assert len(promos) == 50  # 5 pillars * 10 routes
+        assert len(promos) == 90  # 5 pillars * 18 routes
 
     def test_generate_single_pillar(self) -> None:
         from smm.cross_promo import generate_cross_promos
@@ -2564,7 +2564,7 @@ class TestCrossPromo:
         promos = generate_cross_promos(
             pillar_name="Cyber Security & Ethical Hacking", seed=1
         )
-        assert len(promos) == 10
+        assert len(promos) == 18
         assert all(p.pillar == "Cyber Security & Ethical Hacking" for p in promos)
 
     def test_promo_fields_populated(self) -> None:
@@ -2573,7 +2573,7 @@ class TestCrossPromo:
         promos = generate_cross_promos(seed=7)
         for p in promos:
             assert p.pillar
-            assert p.source_platform in ("instagram", "tiktok", "youtube")
+            assert p.source_platform in ("instagram", "tiktok", "youtube", "vk", "telegram")
             assert p.target
             assert p.hook
             assert p.caption
@@ -2607,7 +2607,7 @@ class TestCrossPromo:
         path = export_promos_json(promos, tmp_path / "promos.json")
         assert path.exists()
         data = json.loads(path.read_text(encoding="utf-8"))
-        assert len(data) == 50
+        assert len(data) == 90
 
     def test_export_txt(self, tmp_path: Path) -> None:
         from smm.cross_promo import export_promos_txt, generate_cross_promos
