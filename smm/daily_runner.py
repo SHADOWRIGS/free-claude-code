@@ -320,12 +320,40 @@ def run_daily(
 
     from smm.biolink import generate_biolink_file
     from smm.content_calendar_html import generate_calendar_file
+    from smm.content_recycler import export_recycler_json, generate_content_recycler
+    from smm.content_repurposer import export_repurposed_json, repurpose_batch
+    from smm.launch_checklist import export_checklist_json, generate_launch_checklist
+    from smm.posting_schedule_optimizer import optimize_existing_posts
 
     cal_path = generate_calendar_file(all_ready, out_dir / "content_calendar.html")
     report.files_created.append(str(cal_path))
 
     bio_path = generate_biolink_file(output=out_dir / "biolink.html")
     report.files_created.append(str(bio_path))
+
+    schedule_suggestions = optimize_existing_posts(all_ready)
+    sched_data = {
+        "total_posts": len(all_ready),
+        "suggestions": len(schedule_suggestions),
+        "items": schedule_suggestions,
+    }
+    sched_path = out_dir / "schedule_optimization.json"
+    sched_path.write_text(json.dumps(sched_data, ensure_ascii=False, indent=2))
+    report.files_created.append(str(sched_path))
+
+    recycler = generate_content_recycler()
+    recycler_path = export_recycler_json(recycler, out_dir / "content_recycler.json")
+    report.files_created.append(str(recycler_path))
+
+    repurposed = repurpose_batch(all_ready)
+    repurpose_path = export_repurposed_json(
+        repurposed, out_dir / "repurposed_content.json"
+    )
+    report.files_created.append(str(repurpose_path))
+
+    checklist = generate_launch_checklist()
+    checklist_path = export_checklist_json(checklist, out_dir / "launch_checklist.json")
+    report.files_created.append(str(checklist_path))
 
     from smm.daily_report_html import export_daily_report_html
 
