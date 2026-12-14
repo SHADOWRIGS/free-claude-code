@@ -53,6 +53,10 @@ class DailyReport:
     vk_published: int = 0
     vk_failed: int = 0
     vk_errors: list[str] = field(default_factory=list)
+    schedule_suggestions: int = 0
+    repurposed_count: int = 0
+    checklist_ready: int = 0
+    checklist_total: int = 0
 
     def summary_text(self) -> str:
         lines = [
@@ -332,6 +336,7 @@ def run_daily(
     report.files_created.append(str(bio_path))
 
     schedule_suggestions = optimize_existing_posts(all_ready)
+    report.schedule_suggestions = len(schedule_suggestions)
     sched_data = {
         "total_posts": len(all_ready),
         "suggestions": len(schedule_suggestions),
@@ -346,12 +351,15 @@ def run_daily(
     report.files_created.append(str(recycler_path))
 
     repurposed = repurpose_batch(all_ready)
+    report.repurposed_count = len(repurposed)
     repurpose_path = export_repurposed_json(
         repurposed, out_dir / "repurposed_content.json"
     )
     report.files_created.append(str(repurpose_path))
 
     checklist = generate_launch_checklist()
+    report.checklist_ready = checklist.ready
+    report.checklist_total = checklist.total
     checklist_path = export_checklist_json(checklist, out_dir / "launch_checklist.json")
     report.files_created.append(str(checklist_path))
 

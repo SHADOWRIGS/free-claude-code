@@ -197,6 +197,12 @@ td {{ padding:8px; border-bottom:1px solid var(--border); font-size:.9rem }}
 
 {f'<div class="section"><h2>Авто-публикация</h2><div class="pub-grid">{publish_section}</div></div>' if publish_section else ""}
 
+<div class="grid" style="margin-bottom:24px">
+  <div class="card"><h2>Оптимизация времени</h2><div class="big">{report.schedule_suggestions}</div><div class="label">постов можно перенести</div></div>
+  <div class="card"><h2>Репёрпоз</h2><div class="big">{report.repurposed_count}</div><div class="label">адаптаций контента</div></div>
+  <div class="card"><h2>Чеклист запуска</h2><div class="big">{report.checklist_ready}/{report.checklist_total}</div><div class="label">готово</div></div>
+</div>
+
 <div class="files">
 <h2>Созданные файлы ({len(report.files_created)})</h2>
 <ul>{files_list}</ul>
