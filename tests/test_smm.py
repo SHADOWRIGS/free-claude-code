@@ -2573,7 +2573,13 @@ class TestCrossPromo:
         promos = generate_cross_promos(seed=7)
         for p in promos:
             assert p.pillar
-            assert p.source_platform in ("instagram", "tiktok", "youtube", "vk", "telegram")
+            assert p.source_platform in (
+                "instagram",
+                "tiktok",
+                "youtube",
+                "vk",
+                "telegram",
+            )
             assert p.target
             assert p.hook
             assert p.caption
@@ -3320,9 +3326,30 @@ class TestDailyRunner:
         from smm.daily_runner import run_daily
 
         report = run_daily(seed=42, out_dir=tmp_path / "daily")
-        assert len(report.files_created) >= 7
+        assert len(report.files_created) >= 22
         for f in report.files_created:
             assert Path(f).exists()
+        basenames = [Path(f).name for f in report.files_created]
+        for expected in (
+            "pipeline.json",
+            "cross_promo.json",
+            "content_series.json",
+            "posting_guide.md",
+            "validation_report.json",
+            "ab_variants.json",
+            "email_sequences.json",
+            "utm_links.json",
+            "content_calendar.html",
+            "biolink.html",
+            "schedule_optimization.json",
+            "content_recycler.json",
+            "repurposed_content.json",
+            "launch_checklist.json",
+            "daily_report.html",
+            "daily_summary.txt",
+            "daily_report.json",
+        ):
+            assert expected in basenames, f"Missing {expected}"
 
     def test_summary_text(self, tmp_path: Path) -> None:
         from smm.daily_runner import run_daily
@@ -3363,6 +3390,16 @@ class TestDailyRunner:
             assert pkg.exists(), f"Missing {name} package"
             data = json.loads(pkg.read_text())
             assert len(data) > 0
+
+    def test_report_new_metrics(self, tmp_path: Path) -> None:
+        from smm.daily_runner import run_daily
+
+        report = run_daily(seed=42, out_dir=tmp_path / "daily")
+        assert report.schedule_suggestions >= 0
+        assert report.repurposed_count > 0
+        assert report.checklist_total > 0
+        assert report.checklist_ready >= 0
+        assert report.checklist_ready <= report.checklist_total
 
     def test_daily_no_publish_by_default(self, tmp_path: Path) -> None:
         from smm.daily_runner import run_daily
