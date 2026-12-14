@@ -322,15 +322,19 @@ def run_daily(
     utm_path = export_utm_json(utm, out_dir / "utm_links.json")
     report.files_created.append(str(utm_path))
 
+    from smm.ad_creative import export_ad_json, generate_ad_creatives
     from smm.audience_personas import export_personas_json, generate_personas
     from smm.biolink import generate_biolink_file
+    from smm.carousel_generator import export_carousels_json, generate_carousels
     from smm.content_calendar_html import generate_calendar_file
     from smm.content_recycler import export_recycler_json, generate_content_recycler
     from smm.content_repurposer import export_repurposed_json, repurpose_batch
+    from smm.cta_library import export_ctas_json, generate_ctas
     from smm.launch_checklist import export_checklist_json, generate_launch_checklist
     from smm.posting_schedule_optimizer import optimize_existing_posts
     from smm.seasonal_calendar import export_seasonal_json, generate_seasonal_calendar
     from smm.social_proof import export_social_proof_json, generate_social_proof_pack
+    from smm.story_generator import export_story_packs_json, generate_story_packs
     from smm.viral_hooks import export_hooks_json, pick_random_hooks
 
     cal_path = generate_calendar_file(all_ready, out_dir / "content_calendar.html")
@@ -382,6 +386,22 @@ def run_daily(
     seasonal = generate_seasonal_calendar()
     seasonal_path = export_seasonal_json(seasonal, out_dir / "seasonal_calendar.json")
     report.files_created.append(str(seasonal_path))
+
+    ad_pack = generate_ad_creatives()
+    ad_path = export_ad_json(ad_pack, out_dir / "ad_creatives.json")
+    report.files_created.append(str(ad_path))
+
+    story_packs = generate_story_packs(count=5, seed=effective_seed)
+    stories_path = export_story_packs_json(story_packs, out_dir / "story_packs.json")
+    report.files_created.append(str(stories_path))
+
+    carousel_packs = generate_carousels(count=5, seed=effective_seed)
+    carousels_path = export_carousels_json(carousel_packs, out_dir / "carousels.json")
+    report.files_created.append(str(carousels_path))
+
+    all_ctas = generate_ctas()
+    ctas_path = export_ctas_json(all_ctas, out_dir / "cta_library.json")
+    report.files_created.append(str(ctas_path))
 
     from smm.daily_report_html import export_daily_report_html
 
