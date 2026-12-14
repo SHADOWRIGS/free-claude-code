@@ -318,6 +318,11 @@ def run_daily(
     utm_path = export_utm_json(utm, out_dir / "utm_links.json")
     report.files_created.append(str(utm_path))
 
+    from smm.content_calendar_html import generate_calendar_file
+
+    cal_path = generate_calendar_file(all_ready, out_dir / "content_calendar.html")
+    report.files_created.append(str(cal_path))
+
     from smm.daily_report_html import export_daily_report_html
 
     html_path = export_daily_report_html(report, str(out_dir / "daily_report.html"))
