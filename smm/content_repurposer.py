@@ -73,6 +73,26 @@ FORMAT_MAP: dict[str, dict[str, str]] = {
         "full_video": "full_video",
         "duet": "shorts",
     },
+    "vk": {
+        "static_post": "post",
+        "reels": "clip",
+        "carousel": "post",
+        "story": "story",
+        "short_video": "clip",
+        "shorts": "clip",
+        "full_video": "article",
+        "duet": "clip",
+    },
+    "telegram": {
+        "static_post": "text_post",
+        "reels": "media_post",
+        "carousel": "media_post",
+        "story": "text_post",
+        "short_video": "media_post",
+        "shorts": "media_post",
+        "full_video": "media_post",
+        "duet": "media_post",
+    },
 }
 
 
@@ -85,12 +105,16 @@ VISUAL_ADAPTATIONS: dict[str, str] = {
     "instagram": "Квадрат 1:1 или 4:5, яркие цвета, минималистичный текст на изображении",
     "tiktok": "Вертикаль 9:16, динамичный монтаж, субтитры крупным шрифтом",
     "youtube": "Горизонталь 16:9 для видео, вертикаль 9:16 для Shorts, превью с крупным текстом",
+    "vk": "Горизонталь 16:9 или квадрат, превью с заголовком для ленты",
+    "telegram": "Горизонталь 16:9 или квадрат, изображение с текстовым оверлеем",
 }
 
 VIDEO_ADAPTATIONS: dict[str, str] = {
     "instagram": "Reels 15-60 сек, хук в первые 3 секунды, музыка из библиотеки IG",
     "tiktok": "15-60 сек, trending звук, текст на экране, быстрый темп",
     "youtube": "Shorts до 60 сек или полное видео 8-15 мин с таймкодами",
+    "vk": "Клипы до 60 сек с музыкой или видеозапись с описанием",
+    "telegram": "Видеосообщение или файл, превью в сообщении канала",
 }
 
 
