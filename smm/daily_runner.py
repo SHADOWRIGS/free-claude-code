@@ -328,6 +328,8 @@ def run_daily(
     from smm.content_repurposer import export_repurposed_json, repurpose_batch
     from smm.launch_checklist import export_checklist_json, generate_launch_checklist
     from smm.posting_schedule_optimizer import optimize_existing_posts
+    from smm.social_proof import export_social_proof_json, generate_social_proof_pack
+    from smm.viral_hooks import export_hooks_json, pick_random_hooks
 
     cal_path = generate_calendar_file(all_ready, out_dir / "content_calendar.html")
     report.files_created.append(str(cal_path))
@@ -362,6 +364,14 @@ def run_daily(
     report.checklist_total = checklist.total
     checklist_path = export_checklist_json(checklist, out_dir / "launch_checklist.json")
     report.files_created.append(str(checklist_path))
+
+    daily_hooks = pick_random_hooks(count=15, seed=effective_seed)
+    hooks_path = export_hooks_json(daily_hooks, out_dir / "viral_hooks.json")
+    report.files_created.append(str(hooks_path))
+
+    proof_pack = generate_social_proof_pack()
+    proof_path = export_social_proof_json(proof_pack, out_dir / "social_proof.json")
+    report.files_created.append(str(proof_path))
 
     from smm.daily_report_html import export_daily_report_html
 

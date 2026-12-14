@@ -3326,7 +3326,7 @@ class TestDailyRunner:
         from smm.daily_runner import run_daily
 
         report = run_daily(seed=42, out_dir=tmp_path / "daily")
-        assert len(report.files_created) >= 22
+        assert len(report.files_created) >= 24
         for f in report.files_created:
             assert Path(f).exists()
         basenames = [Path(f).name for f in report.files_created]
@@ -3345,6 +3345,8 @@ class TestDailyRunner:
             "content_recycler.json",
             "repurposed_content.json",
             "launch_checklist.json",
+            "viral_hooks.json",
+            "social_proof.json",
             "daily_report.html",
             "daily_summary.txt",
             "daily_report.json",
