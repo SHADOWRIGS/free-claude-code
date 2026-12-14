@@ -329,9 +329,12 @@ def run_daily(
     from smm.content_calendar_html import generate_calendar_file
     from smm.content_recycler import export_recycler_json, generate_content_recycler
     from smm.content_repurposer import export_repurposed_json, repurpose_batch
+    from smm.content_strategy import export_strategy_json, generate_strategy
     from smm.cta_library import export_ctas_json, generate_ctas
     from smm.launch_checklist import export_checklist_json, generate_launch_checklist
+    from smm.lead_magnet import export_lead_magnets_json, generate_lead_magnets
     from smm.posting_schedule_optimizer import optimize_existing_posts
+    from smm.scheduler_export import export_all_formats
     from smm.seasonal_calendar import export_seasonal_json, generate_seasonal_calendar
     from smm.social_proof import export_social_proof_json, generate_social_proof_pack
     from smm.story_generator import export_story_packs_json, generate_story_packs
@@ -402,6 +405,18 @@ def run_daily(
     all_ctas = generate_ctas()
     ctas_path = export_ctas_json(all_ctas, out_dir / "cta_library.json")
     report.files_created.append(str(ctas_path))
+
+    lead_magnets = generate_lead_magnets()
+    lm_path = export_lead_magnets_json(lead_magnets, out_dir / "lead_magnets.json")
+    report.files_created.append(str(lm_path))
+
+    strategy = generate_strategy()
+    strategy_path = export_strategy_json(strategy, out_dir / "content_strategy.json")
+    report.files_created.append(str(strategy_path))
+
+    scheduler_paths = export_all_formats(all_ready, out_dir / "scheduler_exports")
+    for export_path in scheduler_paths.values():
+        report.files_created.append(str(export_path))
 
     from smm.daily_report_html import export_daily_report_html
 

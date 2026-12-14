@@ -3326,7 +3326,7 @@ class TestDailyRunner:
         from smm.daily_runner import run_daily
 
         report = run_daily(seed=42, out_dir=tmp_path / "daily")
-        assert len(report.files_created) >= 30
+        assert len(report.files_created) >= 36
         for f in report.files_created:
             assert Path(f).exists()
         basenames = [Path(f).name for f in report.files_created]
@@ -3353,6 +3353,12 @@ class TestDailyRunner:
             "story_packs.json",
             "carousels.json",
             "cta_library.json",
+            "lead_magnets.json",
+            "content_strategy.json",
+            "later_import.csv",
+            "meta_business.json",
+            "smm_calendar.ics",
+            "notion_import.json",
             "daily_report.html",
             "daily_summary.txt",
             "daily_report.json",
