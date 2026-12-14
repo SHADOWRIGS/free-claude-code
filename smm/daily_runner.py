@@ -322,12 +322,14 @@ def run_daily(
     utm_path = export_utm_json(utm, out_dir / "utm_links.json")
     report.files_created.append(str(utm_path))
 
+    from smm.audience_personas import export_personas_json, generate_personas
     from smm.biolink import generate_biolink_file
     from smm.content_calendar_html import generate_calendar_file
     from smm.content_recycler import export_recycler_json, generate_content_recycler
     from smm.content_repurposer import export_repurposed_json, repurpose_batch
     from smm.launch_checklist import export_checklist_json, generate_launch_checklist
     from smm.posting_schedule_optimizer import optimize_existing_posts
+    from smm.seasonal_calendar import export_seasonal_json, generate_seasonal_calendar
     from smm.social_proof import export_social_proof_json, generate_social_proof_pack
     from smm.viral_hooks import export_hooks_json, pick_random_hooks
 
@@ -372,6 +374,14 @@ def run_daily(
     proof_pack = generate_social_proof_pack()
     proof_path = export_social_proof_json(proof_pack, out_dir / "social_proof.json")
     report.files_created.append(str(proof_path))
+
+    personas = generate_personas()
+    personas_path = export_personas_json(personas, out_dir / "audience_personas.json")
+    report.files_created.append(str(personas_path))
+
+    seasonal = generate_seasonal_calendar()
+    seasonal_path = export_seasonal_json(seasonal, out_dir / "seasonal_calendar.json")
+    report.files_created.append(str(seasonal_path))
 
     from smm.daily_report_html import export_daily_report_html
 
