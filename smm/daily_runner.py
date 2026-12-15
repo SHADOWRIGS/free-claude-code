@@ -60,6 +60,10 @@ class DailyReport:
     compliance_rules: int = 0
     funnel_stages: int = 0
     ab_topic_pairs: int = 0
+    journey_stages: int = 0
+    seo_keywords: int = 0
+    ugc_templates: int = 0
+    audit_items: int = 0
 
     def summary_text(self) -> str:
         lines = [
@@ -105,6 +109,14 @@ class DailyReport:
             lines.append(f"    Воронки конверсии: {self.funnel_stages} этапов")
         if self.ab_topic_pairs:
             lines.append(f"    A/B тест тем: {self.ab_topic_pairs} пар")
+        if self.journey_stages:
+            lines.append(f"    Путь клиента: {self.journey_stages} этапов")
+        if self.seo_keywords:
+            lines.append(f"    SEO-пакет: {self.seo_keywords} ключевых фраз")
+        if self.ugc_templates:
+            lines.append(f"    UGC-шаблоны: {self.ugc_templates}")
+        if self.audit_items:
+            lines.append(f"    Аудит контента: {self.audit_items} пунктов")
 
         if self.tg_published or self.tg_failed:
             lines.append("\n  TELEGRAM:")
@@ -503,6 +515,31 @@ def run_daily(
     setup = check_setup()
     setup_path = export_setup_json(setup, out_dir / "setup_status.json")
     report.files_created.append(str(setup_path))
+
+    from smm.content_audit import export_audit_json, generate_content_audit
+    from smm.customer_journey import export_journey_json, generate_customer_journey
+    from smm.seo_optimizer import export_seo_json, generate_seo_pack
+    from smm.ugc_templates import export_ugc_json, generate_all_ugc_templates
+
+    cj = generate_customer_journey()
+    report.journey_stages = len(cj.stages)
+    cj_path = export_journey_json(cj, out_dir / "customer_journey.json")
+    report.files_created.append(str(cj_path))
+
+    seo = generate_seo_pack()
+    report.seo_keywords = len(seo.keyword_clusters) + len(seo.meta_descriptions)
+    seo_path = export_seo_json(seo, out_dir / "seo_pack.json")
+    report.files_created.append(str(seo_path))
+
+    ugc = generate_all_ugc_templates()
+    report.ugc_templates = len(ugc)
+    ugc_path = export_ugc_json(ugc, out_dir / "ugc_templates.json")
+    report.files_created.append(str(ugc_path))
+
+    audit = generate_content_audit()
+    report.audit_items = len(audit.checklist) + len(audit.recommendations)
+    audit_path = export_audit_json(audit, out_dir / "content_audit.json")
+    report.files_created.append(str(audit_path))
 
     from smm.daily_report_html import export_daily_report_html
 

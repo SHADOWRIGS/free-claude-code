@@ -209,6 +209,13 @@ td {{ padding:8px; border-bottom:1px solid var(--border); font-size:.9rem }}
   <div class="card"><h2>A/B темы</h2><div class="big">{report.ab_topic_pairs}</div><div class="label">пар для тестирования</div></div>
 </div>
 
+<div class="grid" style="margin-bottom:24px">
+  <div class="card"><h2>Путь клиента</h2><div class="big">{report.journey_stages}</div><div class="label">этапов CJM</div></div>
+  <div class="card"><h2>SEO</h2><div class="big">{report.seo_keywords}</div><div class="label">ключевых фраз</div></div>
+  <div class="card"><h2>UGC</h2><div class="big">{report.ugc_templates}</div><div class="label">шаблонов</div></div>
+  <div class="card"><h2>Аудит</h2><div class="big">{report.audit_items}</div><div class="label">пунктов проверки</div></div>
+</div>
+
 <div class="files">
 <h2>Созданные файлы ({len(report.files_created)})</h2>
 <ul>{files_list}</ul>
