@@ -68,6 +68,7 @@ class DailyReport:
     crisis_items: int = 0
     gamification_elements: int = 0
     retention_tactics: int = 0
+    listening_tracks: int = 0
 
     def summary_text(self) -> str:
         lines = [
@@ -129,6 +130,8 @@ class DailyReport:
             lines.append(f"    Геймификация: {self.gamification_elements} элементов")
         if self.retention_tactics:
             lines.append(f"    Удержание: {self.retention_tactics} тактик")
+        if self.listening_tracks:
+            lines.append(f"    Мониторинг: {self.listening_tracks} трекеров")
 
         if self.tg_published or self.tg_failed:
             lines.append("\n  TELEGRAM:")
@@ -597,6 +600,17 @@ def run_daily(
         retention, out_dir / "retention_strategy.json"
     )
     report.files_created.append(str(retention_path))
+
+    from smm.social_listening import export_listening_json, generate_social_listening
+
+    listening = generate_social_listening()
+    report.listening_tracks = (
+        len(listening.keyword_tracks)
+        + len(listening.alert_triggers)
+        + len(listening.competitor_tracks)
+    )
+    listening_path = export_listening_json(listening, out_dir / "social_listening.json")
+    report.files_created.append(str(listening_path))
 
     from smm.daily_report_html import export_daily_report_html
 
