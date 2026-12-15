@@ -57,6 +57,9 @@ class DailyReport:
     repurposed_count: int = 0
     checklist_ready: int = 0
     checklist_total: int = 0
+    compliance_rules: int = 0
+    funnel_stages: int = 0
+    ab_topic_pairs: int = 0
 
     def summary_text(self) -> str:
         lines = [
@@ -88,6 +91,21 @@ class DailyReport:
         lines.append("\n  ВОРОНКА:")
         for stg, cnt in sorted(self.by_stage.items()):
             lines.append(f"    {stg.upper()}: {cnt}")
+        lines.append("\n  ИНСТРУМЕНТЫ:")
+        lines.append(
+            f"    Оптимизация расписания: {self.schedule_suggestions} рекомендаций"
+        )
+        lines.append(f"    Репёрпоз контента: {self.repurposed_count} адаптаций")
+        lines.append(
+            f"    Чеклист запуска: {self.checklist_ready}/{self.checklist_total} готово"
+        )
+        if self.compliance_rules:
+            lines.append(f"    Комплаенс-правила: {self.compliance_rules}")
+        if self.funnel_stages:
+            lines.append(f"    Воронки конверсии: {self.funnel_stages} этапов")
+        if self.ab_topic_pairs:
+            lines.append(f"    A/B тест тем: {self.ab_topic_pairs} пар")
+
         if self.tg_published or self.tg_failed:
             lines.append("\n  TELEGRAM:")
             lines.append(f"    Отправлено: {self.tg_published}")
@@ -417,6 +435,36 @@ def run_daily(
     scheduler_paths = export_all_formats(all_ready, out_dir / "scheduler_exports")
     for export_path in scheduler_paths.values():
         report.files_created.append(str(export_path))
+
+    from smm.compliance_checker import (
+        export_compliance_json,
+        generate_compliance_checker,
+    )
+    from smm.conversion_funnel import export_funnel_json, generate_all_funnels
+    from smm.topic_ab_test import export_ab_topics_json, generate_ab_topics
+
+    all_funnels = generate_all_funnels()
+    report.funnel_stages = sum(f.total_posts for f in all_funnels)
+    funnel_path = export_funnel_json(all_funnels, out_dir / "conversion_funnels.json")
+    report.files_created.append(str(funnel_path))
+
+    compliance = generate_compliance_checker()
+    report.compliance_rules = (
+        len(compliance.platform_policies)
+        + len(compliance.prohibited)
+        + len(compliance.disclosures)
+        + len(compliance.copyright_rules)
+        + len(compliance.age_restrictions)
+    )
+    compliance_path = export_compliance_json(
+        compliance, out_dir / "compliance_rules.json"
+    )
+    report.files_created.append(str(compliance_path))
+
+    ab_topics = generate_ab_topics(seed=effective_seed)
+    report.ab_topic_pairs = len(ab_topics)
+    ab_topics_path = export_ab_topics_json(ab_topics, out_dir / "topic_ab_tests.json")
+    report.files_created.append(str(ab_topics_path))
 
     from smm.daily_report_html import export_daily_report_html
 

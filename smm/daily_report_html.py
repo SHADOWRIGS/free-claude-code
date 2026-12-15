@@ -203,6 +203,12 @@ td {{ padding:8px; border-bottom:1px solid var(--border); font-size:.9rem }}
   <div class="card"><h2>Чеклист запуска</h2><div class="big">{report.checklist_ready}/{report.checklist_total}</div><div class="label">готово</div></div>
 </div>
 
+<div class="grid" style="margin-bottom:24px">
+  <div class="card"><h2>Комплаенс</h2><div class="big">{report.compliance_rules}</div><div class="label">правил проверки</div></div>
+  <div class="card"><h2>Воронки</h2><div class="big">{report.funnel_stages}</div><div class="label">этапов конверсии</div></div>
+  <div class="card"><h2>A/B темы</h2><div class="big">{report.ab_topic_pairs}</div><div class="label">пар для тестирования</div></div>
+</div>
+
 <div class="files">
 <h2>Созданные файлы ({len(report.files_created)})</h2>
 <ul>{files_list}</ul>
