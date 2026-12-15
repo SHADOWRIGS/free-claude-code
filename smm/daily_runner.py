@@ -120,7 +120,8 @@ class DailyReport:
                 lines.extend(f"      - {err}" for err in self.vk_errors)
 
         lines.append(f"\n  ФАЙЛЫ ({len(self.files_created)}):")
-        lines.extend(f"    {f}" for f in self.files_created)
+        lines.append(f"    Директория: {self.export_dir}")
+        lines.extend(f"    {Path(f).name}" for f in self.files_created)
         lines.append("=" * 55)
         return "\n".join(lines)
 
