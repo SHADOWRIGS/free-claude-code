@@ -64,6 +64,10 @@ class DailyReport:
     seo_keywords: int = 0
     ugc_templates: int = 0
     audit_items: int = 0
+    webinar_messages: int = 0
+    crisis_items: int = 0
+    gamification_elements: int = 0
+    retention_tactics: int = 0
 
     def summary_text(self) -> str:
         lines = [
@@ -117,6 +121,14 @@ class DailyReport:
             lines.append(f"    UGC-шаблоны: {self.ugc_templates}")
         if self.audit_items:
             lines.append(f"    Аудит контента: {self.audit_items} пунктов")
+        if self.webinar_messages:
+            lines.append(f"    Вебинар-воронка: {self.webinar_messages} писем")
+        if self.crisis_items:
+            lines.append(f"    Антикризис: {self.crisis_items} протоколов")
+        if self.gamification_elements:
+            lines.append(f"    Геймификация: {self.gamification_elements} элементов")
+        if self.retention_tactics:
+            lines.append(f"    Удержание: {self.retention_tactics} тактик")
 
         if self.tg_published or self.tg_failed:
             lines.append("\n  TELEGRAM:")
@@ -540,6 +552,51 @@ def run_daily(
     report.audit_items = len(audit.checklist) + len(audit.recommendations)
     audit_path = export_audit_json(audit, out_dir / "content_audit.json")
     report.files_created.append(str(audit_path))
+
+    from smm.crisis_management import export_crisis_json, generate_crisis_management
+    from smm.gamification import export_gamification_json, generate_gamification
+    from smm.retention_strategy import (
+        export_retention_json,
+        generate_retention_strategy,
+    )
+    from smm.webinar_funnel import export_webinar_json, generate_webinar_funnel
+
+    webinar = generate_webinar_funnel()
+    report.webinar_messages = len(webinar)
+    webinar_path = export_webinar_json(webinar, out_dir / "webinar_funnel.json")
+    report.files_created.append(str(webinar_path))
+
+    crisis = generate_crisis_management()
+    report.crisis_items = (
+        len(crisis.crisis_types)
+        + len(crisis.response_templates)
+        + len(crisis.protocols)
+        + len(crisis.recovery_actions)
+    )
+    crisis_path = export_crisis_json(crisis, out_dir / "crisis_management.json")
+    report.files_created.append(str(crisis_path))
+
+    gamification = generate_gamification()
+    report.gamification_elements = (
+        len(gamification.badges)
+        + len(gamification.challenges)
+        + len(gamification.rewards)
+    )
+    gamification_path = export_gamification_json(
+        gamification, out_dir / "gamification.json"
+    )
+    report.files_created.append(str(gamification_path))
+
+    retention = generate_retention_strategy()
+    report.retention_tactics = (
+        len(retention.churn_signals)
+        + len(retention.tactics)
+        + len(retention.winback_campaigns)
+    )
+    retention_path = export_retention_json(
+        retention, out_dir / "retention_strategy.json"
+    )
+    report.files_created.append(str(retention_path))
 
     from smm.daily_report_html import export_daily_report_html
 

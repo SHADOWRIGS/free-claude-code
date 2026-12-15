@@ -216,6 +216,13 @@ td {{ padding:8px; border-bottom:1px solid var(--border); font-size:.9rem }}
   <div class="card"><h2>Аудит</h2><div class="big">{report.audit_items}</div><div class="label">пунктов проверки</div></div>
 </div>
 
+<div class="grid" style="margin-bottom:24px">
+  <div class="card"><h2>Вебинар-воронка</h2><div class="big">{report.webinar_messages}</div><div class="label">писем в цепочке</div></div>
+  <div class="card"><h2>Антикризис</h2><div class="big">{report.crisis_items}</div><div class="label">протоколов</div></div>
+  <div class="card"><h2>Геймификация</h2><div class="big">{report.gamification_elements}</div><div class="label">элементов</div></div>
+  <div class="card"><h2>Удержание</h2><div class="big">{report.retention_tactics}</div><div class="label">тактик</div></div>
+</div>
+
 <div class="files">
 <h2>Созданные файлы ({len(report.files_created)})</h2>
 <ul>{files_list}</ul>
