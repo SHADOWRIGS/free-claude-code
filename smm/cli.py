@@ -2556,7 +2556,16 @@ def build_parser() -> argparse.ArgumentParser:
         help="Publish Telegram posts (requires TG_BOT_TOKEN and TG_CHANNEL_ID)",
     )
 
+    sub.add_parser("setup-status", help="Check SMM setup readiness")
+
     return parser
+
+
+def cmd_setup_status(_args: argparse.Namespace) -> None:
+    from smm.setup_status import check_setup, setup_summary
+
+    status = check_setup()
+    print(setup_summary(status))
 
 
 def main() -> None:

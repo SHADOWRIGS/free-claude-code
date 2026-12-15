@@ -498,6 +498,12 @@ def run_daily(
     )
     report.files_created.append(str(rt_path))
 
+    from smm.setup_status import check_setup, export_setup_json
+
+    setup = check_setup()
+    setup_path = export_setup_json(setup, out_dir / "setup_status.json")
+    report.files_created.append(str(setup_path))
+
     from smm.daily_report_html import export_daily_report_html
 
     html_path = export_daily_report_html(report, str(out_dir / "daily_report.html"))

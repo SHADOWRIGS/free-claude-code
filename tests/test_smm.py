@@ -3326,7 +3326,7 @@ class TestDailyRunner:
         from smm.daily_runner import run_daily
 
         report = run_daily(seed=42, out_dir=tmp_path / "daily")
-        assert len(report.files_created) >= 43
+        assert len(report.files_created) >= 44
         for f in report.files_created:
             assert Path(f).exists()
         basenames = [Path(f).name for f in report.files_created]
@@ -3366,6 +3366,7 @@ class TestDailyRunner:
             "community_config.json",
             "influencer_outreach.json",
             "retargeting_guide.json",
+            "setup_status.json",
             "daily_report.html",
             "daily_summary.txt",
             "daily_report.json",
@@ -6884,3 +6885,45 @@ class TestQuickstart:
 
         report, _summary = run_quickstart(out_dir=tmp_path / "qs", seed=42)
         assert len(report.files_created) >= 5
+
+
+class TestSetupStatus:
+    def test_check_returns_status(self) -> None:
+        from smm.setup_status import check_setup
+
+        status = check_setup()
+        assert status.total_count > 0
+        assert status.ready_count >= 0
+        assert status.ready_count <= status.total_count
+
+    def test_summary_text(self) -> None:
+        from smm.setup_status import check_setup, setup_summary
+
+        status = check_setup()
+        text = setup_summary(status)
+        assert "Статус настройки SMM" in text
+
+    def test_export_json(self, tmp_path: Path) -> None:
+        from smm.setup_status import check_setup, export_setup_json
+
+        status = check_setup()
+        path = export_setup_json(status, tmp_path / "status.json")
+        assert path.exists()
+        data = json.loads(path.read_text())
+        assert "ready_count" in data
+        assert "blocking" in data
+        assert "items" in data
+
+    def test_blocking_items_are_missing(self) -> None:
+        from smm.setup_status import check_setup
+
+        status = check_setup()
+        for item in status.blocking:
+            assert item.status == "missing"
+
+    def test_configured_items_are_ok(self) -> None:
+        from smm.setup_status import check_setup
+
+        status = check_setup()
+        for item in status.configured:
+            assert item.status == "ok"
