@@ -467,6 +467,37 @@ def run_daily(
     ab_topics_path = export_ab_topics_json(ab_topics, out_dir / "topic_ab_tests.json")
     report.files_created.append(str(ab_topics_path))
 
+    from smm.brand_kit import export_brand_kit_json, generate_brand_kit
+    from smm.community_manager import export_community_json, generate_community_config
+    from smm.influencer_outreach import (
+        export_outreach_json,
+        generate_influencer_outreach,
+    )
+    from smm.retargeting_guide import (
+        export_retargeting_json,
+        generate_audiences,
+        generate_retargeting_guides,
+    )
+
+    brand = generate_brand_kit()
+    brand_path = export_brand_kit_json(brand, out_dir / "brand_kit.json")
+    report.files_created.append(str(brand_path))
+
+    community = generate_community_config()
+    community_path = export_community_json(community, out_dir / "community_config.json")
+    report.files_created.append(str(community_path))
+
+    outreach = generate_influencer_outreach()
+    outreach_path = export_outreach_json(outreach, out_dir / "influencer_outreach.json")
+    report.files_created.append(str(outreach_path))
+
+    rt_guides = generate_retargeting_guides()
+    rt_audiences = generate_audiences()
+    rt_path = export_retargeting_json(
+        rt_guides, rt_audiences, out_dir / "retargeting_guide.json"
+    )
+    report.files_created.append(str(rt_path))
+
     from smm.daily_report_html import export_daily_report_html
 
     html_path = export_daily_report_html(report, str(out_dir / "daily_report.html"))
