@@ -250,6 +250,14 @@ td {{ padding:8px; border-bottom:1px solid var(--border); font-size:.9rem }}
   <div class="card"><h2>Календарь-генератор</h2><div class="big">{report.calendar_gen_items}</div><div class="label">настроек</div></div>
 </div>
 
+<div class="grid" style="margin-bottom:24px">
+  <div class="card"><h2>Дашборд KPI</h2><div class="big">{report.dashboard_kpis}</div><div class="label">метрик</div></div>
+  <div class="card"><h2>Реф. аналитика</h2><div class="big">{report.referral_campaigns}</div><div class="label">кампаний</div></div>
+  <div class="card"><h2>Контент-микс</h2><div class="big">{report.content_mix_days}</div><div class="label">дней</div></div>
+  <div class="card"><h2>Диспетчер</h2><div class="big">{report.dispatcher_items}</div><div class="label">правил</div></div>
+  <div class="card"><h2>Авто-постер</h2><div class="big">{report.auto_poster_items}</div><div class="label">настроек</div></div>
+</div>
+
 <div class="files">
 <h2>Созданные файлы ({len(report.files_created)})</h2>
 <ul>{files_list}</ul>

@@ -87,6 +87,11 @@ class DailyReport:
     notification_rules: int = 0
     bot_config_items: int = 0
     calendar_gen_items: int = 0
+    dashboard_kpis: int = 0
+    referral_campaigns: int = 0
+    content_mix_days: int = 0
+    dispatcher_items: int = 0
+    auto_poster_items: int = 0
 
     def summary_text(self) -> str:
         lines = [
@@ -186,6 +191,18 @@ class DailyReport:
             lines.append(f"    Telegram-бот: {self.bot_config_items} элементов")
         if self.calendar_gen_items:
             lines.append(f"    Генератор календаря: {self.calendar_gen_items}")
+        if self.dashboard_kpis:
+            lines.append(f"    Аналитика-дашборд: {self.dashboard_kpis} KPI")
+        if self.referral_campaigns:
+            lines.append(
+                f"    Реферальная аналитика: {self.referral_campaigns} кампаний"
+            )
+        if self.content_mix_days:
+            lines.append(f"    Микс контента: {self.content_mix_days} дней")
+        if self.dispatcher_items:
+            lines.append(f"    Диспетчер уведомлений: {self.dispatcher_items}")
+        if self.auto_poster_items:
+            lines.append(f"    Авто-постер: {self.auto_poster_items} настроек")
 
         if self.tg_published or self.tg_failed:
             lines.append("\n  TELEGRAM:")
@@ -858,6 +875,54 @@ def run_daily(
     )
     cg_path = export_calendar_gen_json(cg, out_dir / "content_calendar_gen.json")
     report.files_created.append(str(cg_path))
+
+    from smm.analytics_dashboard import (
+        export_analytics_dashboard_json,
+        generate_analytics_dashboard,
+    )
+    from smm.auto_poster import export_auto_poster_json, generate_auto_poster_config
+    from smm.content_mixer import export_mix_json, mix_posts
+    from smm.notification_dispatcher import (
+        export_dispatcher_json,
+        generate_notification_dispatcher,
+    )
+    from smm.referral_analytics import (
+        export_analytics_json as export_ref_analytics_json,
+    )
+    from smm.referral_analytics import (
+        generate_campaign_metrics,
+    )
+
+    dash = generate_analytics_dashboard(seed=effective_seed)
+    report.dashboard_kpis = len(dash.kpis) + len(dash.pillar_roi) + len(dash.growth)
+    dash_path = export_analytics_dashboard_json(
+        dash, out_dir / "analytics_dashboard.json"
+    )
+    report.files_created.append(str(dash_path))
+
+    ref_metrics = generate_campaign_metrics(seed=effective_seed)
+    report.referral_campaigns = len(ref_metrics)
+    ref_path = export_ref_analytics_json(
+        ref_metrics, out_dir / "referral_analytics.json"
+    )
+    report.files_created.append(str(ref_path))
+
+    day_mixes = mix_posts(all_ready, seed=effective_seed)
+    report.content_mix_days = len(day_mixes)
+    mix_path = export_mix_json(day_mixes, out_dir / "content_mix.json")
+    report.files_created.append(str(mix_path))
+
+    nd = generate_notification_dispatcher()
+    report.dispatcher_items = (
+        len(nd.channel_configs) + len(nd.routing_rules) + len(nd.templates)
+    )
+    nd_path = export_dispatcher_json(nd, out_dir / "notification_dispatcher.json")
+    report.files_created.append(str(nd_path))
+
+    ap = generate_auto_poster_config()
+    report.auto_poster_items = len(ap.profiles) + len(ap.slots)
+    ap_path = export_auto_poster_json(ap, out_dir / "auto_poster.json")
+    report.files_created.append(str(ap_path))
 
     from smm.daily_report_html import export_daily_report_html
 
