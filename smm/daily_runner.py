@@ -69,6 +69,12 @@ class DailyReport:
     gamification_elements: int = 0
     retention_tactics: int = 0
     listening_tracks: int = 0
+    roi_streams: int = 0
+    partnership_items: int = 0
+    price_variants: int = 0
+    benchmark_items: int = 0
+    onboarding_steps: int = 0
+    testimonial_templates: int = 0
 
     def summary_text(self) -> str:
         lines = [
@@ -132,6 +138,18 @@ class DailyReport:
             lines.append(f"    Удержание: {self.retention_tactics} тактик")
         if self.listening_tracks:
             lines.append(f"    Мониторинг: {self.listening_tracks} трекеров")
+        if self.roi_streams:
+            lines.append(f"    ROI-трекер: {self.roi_streams} потоков")
+        if self.partnership_items:
+            lines.append(f"    Партнёрская программа: {self.partnership_items}")
+        if self.price_variants:
+            lines.append(f"    A/B цены: {self.price_variants} вариантов")
+        if self.benchmark_items:
+            lines.append(f"    Бенчмарки: {self.benchmark_items}")
+        if self.onboarding_steps:
+            lines.append(f"    Онбординг: {self.onboarding_steps} шагов")
+        if self.testimonial_templates:
+            lines.append(f"    Отзывы: {self.testimonial_templates} шаблонов")
 
         if self.tg_published or self.tg_failed:
             lines.append("\n  TELEGRAM:")
@@ -611,6 +629,82 @@ def run_daily(
     )
     listening_path = export_listening_json(listening, out_dir / "social_listening.json")
     report.files_created.append(str(listening_path))
+
+    from smm.ab_price_test import export_ab_price_json, generate_ab_price_test
+    from smm.onboarding_flow import export_onboarding_json, generate_onboarding_flow
+    from smm.partnership_program import (
+        export_partnership_json,
+        generate_partnership_program,
+    )
+    from smm.performance_benchmark import (
+        export_benchmark_json,
+        generate_performance_benchmark,
+    )
+    from smm.roi_tracker import export_roi_json, generate_roi_tracker
+    from smm.testimonial_collector import (
+        export_testimonial_json,
+        generate_testimonial_collector,
+    )
+
+    roi = generate_roi_tracker()
+    report.roi_streams = (
+        len(roi.revenue_streams) + len(roi.channel_roi) + len(roi.projections)
+    )
+    roi_path = export_roi_json(roi, out_dir / "roi_tracker.json")
+    report.files_created.append(str(roi_path))
+
+    partnership = generate_partnership_program()
+    report.partnership_items = (
+        len(partnership.commission_tiers)
+        + len(partnership.partner_types)
+        + len(partnership.promo_materials)
+    )
+    partnership_path = export_partnership_json(
+        partnership, out_dir / "partnership_program.json"
+    )
+    report.files_created.append(str(partnership_path))
+
+    ab_price = generate_ab_price_test()
+    report.price_variants = (
+        len(ab_price.price_variants)
+        + len(ab_price.bundles)
+        + len(ab_price.discount_strategies)
+    )
+    ab_price_path = export_ab_price_json(ab_price, out_dir / "ab_price_test.json")
+    report.files_created.append(str(ab_price_path))
+
+    benchmark = generate_performance_benchmark()
+    report.benchmark_items = (
+        len(benchmark.platform_benchmarks)
+        + len(benchmark.niche_benchmarks)
+        + len(benchmark.growth_milestones)
+    )
+    benchmark_path = export_benchmark_json(
+        benchmark, out_dir / "performance_benchmark.json"
+    )
+    report.files_created.append(str(benchmark_path))
+
+    onboarding = generate_onboarding_flow()
+    report.onboarding_steps = (
+        len(onboarding.welcome_messages)
+        + len(onboarding.milestones)
+        + len(onboarding.faq)
+    )
+    onboarding_path = export_onboarding_json(
+        onboarding, out_dir / "onboarding_flow.json"
+    )
+    report.files_created.append(str(onboarding_path))
+
+    testimonials = generate_testimonial_collector()
+    report.testimonial_templates = (
+        len(testimonials.request_templates)
+        + len(testimonials.categories)
+        + len(testimonials.incentive_programs)
+    )
+    testimonial_path = export_testimonial_json(
+        testimonials, out_dir / "testimonial_collector.json"
+    )
+    report.files_created.append(str(testimonial_path))
 
     from smm.daily_report_html import export_daily_report_html
 

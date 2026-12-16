@@ -223,6 +223,15 @@ td {{ padding:8px; border-bottom:1px solid var(--border); font-size:.9rem }}
   <div class="card"><h2>Удержание</h2><div class="big">{report.retention_tactics}</div><div class="label">тактик</div></div>
 </div>
 
+<div class="grid" style="margin-bottom:24px">
+  <div class="card"><h2>ROI</h2><div class="big">{report.roi_streams}</div><div class="label">потоков дохода</div></div>
+  <div class="card"><h2>Партнёры</h2><div class="big">{report.partnership_items}</div><div class="label">элементов программы</div></div>
+  <div class="card"><h2>A/B цены</h2><div class="big">{report.price_variants}</div><div class="label">вариантов</div></div>
+  <div class="card"><h2>Бенчмарки</h2><div class="big">{report.benchmark_items}</div><div class="label">метрик</div></div>
+  <div class="card"><h2>Онбординг</h2><div class="big">{report.onboarding_steps}</div><div class="label">шагов</div></div>
+  <div class="card"><h2>Отзывы</h2><div class="big">{report.testimonial_templates}</div><div class="label">шаблонов</div></div>
+</div>
+
 <div class="files">
 <h2>Созданные файлы ({len(report.files_created)})</h2>
 <ul>{files_list}</ul>
