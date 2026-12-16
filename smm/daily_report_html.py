@@ -232,6 +232,15 @@ td {{ padding:8px; border-bottom:1px solid var(--border); font-size:.9rem }}
   <div class="card"><h2>Отзывы</h2><div class="big">{report.testimonial_templates}</div><div class="label">шаблонов</div></div>
 </div>
 
+<div class="grid" style="margin-bottom:24px">
+  <div class="card"><h2>Апсейл</h2><div class="big">{report.upsell_paths}</div><div class="label">путей продажи</div></div>
+  <div class="card"><h2>Автоворонка</h2><div class="big">{report.funnel_auto_items}</div><div class="label">элементов</div></div>
+  <div class="card"><h2>Тарифы</h2><div class="big">{report.pricing_tiers}</div><div class="label">тарифов/прогнозов</div></div>
+  <div class="card"><h2>Email-аналитика</h2><div class="big">{report.email_analytics_items}</div><div class="label">правил</div></div>
+  <div class="card"><h2>Медиа</h2><div class="big">{report.media_specs}</div><div class="label">спецификаций</div></div>
+  <div class="card"><h2>Локализация</h2><div class="big">{report.localization_entries}</div><div class="label">записей</div></div>
+</div>
+
 <div class="files">
 <h2>Созданные файлы ({len(report.files_created)})</h2>
 <ul>{files_list}</ul>

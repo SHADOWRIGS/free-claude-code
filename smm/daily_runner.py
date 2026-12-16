@@ -75,6 +75,12 @@ class DailyReport:
     benchmark_items: int = 0
     onboarding_steps: int = 0
     testimonial_templates: int = 0
+    upsell_paths: int = 0
+    funnel_auto_items: int = 0
+    pricing_tiers: int = 0
+    email_analytics_items: int = 0
+    media_specs: int = 0
+    localization_entries: int = 0
 
     def summary_text(self) -> str:
         lines = [
@@ -150,6 +156,18 @@ class DailyReport:
             lines.append(f"    Онбординг: {self.onboarding_steps} шагов")
         if self.testimonial_templates:
             lines.append(f"    Отзывы: {self.testimonial_templates} шаблонов")
+        if self.upsell_paths:
+            lines.append(f"    Апсейл: {self.upsell_paths} путей")
+        if self.funnel_auto_items:
+            lines.append(f"    Автоворонка: {self.funnel_auto_items} элементов")
+        if self.pricing_tiers:
+            lines.append(f"    Калькулятор цен: {self.pricing_tiers} тарифов")
+        if self.email_analytics_items:
+            lines.append(f"    Email-аналитика: {self.email_analytics_items}")
+        if self.media_specs:
+            lines.append(f"    Медиа-библиотека: {self.media_specs} спецификаций")
+        if self.localization_entries:
+            lines.append(f"    Локализация: {self.localization_entries} записей")
 
         if self.tg_published or self.tg_failed:
             lines.append("\n  TELEGRAM:")
@@ -705,6 +723,68 @@ def run_daily(
         testimonials, out_dir / "testimonial_collector.json"
     )
     report.files_created.append(str(testimonial_path))
+
+    from smm.email_analytics import (
+        export_email_analytics_json,
+        generate_email_analytics,
+    )
+    from smm.funnel_automation import export_funnel_json as export_fa_json
+    from smm.funnel_automation import generate_funnel_automation
+    from smm.localization import export_localization_json, generate_localization
+    from smm.media_library import export_media_json, generate_media_library
+    from smm.pricing_calculator import (
+        export_pricing_json,
+        generate_roi_projections,
+        generate_tier_breakdowns,
+    )
+    from smm.upsell_engine import export_upsell_json, generate_upsell_engine
+
+    upsell = generate_upsell_engine()
+    report.upsell_paths = (
+        len(upsell.upgrade_paths)
+        + len(upsell.bundle_offers)
+        + len(upsell.message_templates)
+    )
+    upsell_path = export_upsell_json(upsell, out_dir / "upsell_engine.json")
+    report.files_created.append(str(upsell_path))
+
+    fa = generate_funnel_automation()
+    report.funnel_auto_items = len(fa.stages) + len(fa.messages) + len(fa.reengagement)
+    fa_path = export_fa_json(fa, out_dir / "funnel_automation.json")
+    report.files_created.append(str(fa_path))
+
+    pricing_tiers = generate_tier_breakdowns()
+    pricing_roi = generate_roi_projections()
+    report.pricing_tiers = len(pricing_tiers) + len(pricing_roi)
+    pricing_path = export_pricing_json(
+        pricing_tiers, pricing_roi, out_dir / "pricing_calculator.json"
+    )
+    report.files_created.append(str(pricing_path))
+
+    email_an = generate_email_analytics()
+    report.email_analytics_items = (
+        len(email_an.campaign_types)
+        + len(email_an.segments)
+        + len(email_an.auto_triggers)
+    )
+    email_an_path = export_email_analytics_json(
+        email_an, out_dir / "email_analytics.json"
+    )
+    report.files_created.append(str(email_an_path))
+
+    media = generate_media_library()
+    report.media_specs = (
+        len(media.image_specs) + len(media.video_specs) + len(media.canvas_templates)
+    )
+    media_path = export_media_json(media, out_dir / "media_library.json")
+    report.files_created.append(str(media_path))
+
+    l10n = generate_localization()
+    report.localization_entries = (
+        len(l10n.glossary) + len(l10n.templates) + len(l10n.cta_translations)
+    )
+    l10n_path = export_localization_json(l10n, out_dir / "localization.json")
+    report.files_created.append(str(l10n_path))
 
     from smm.daily_report_html import export_daily_report_html
 

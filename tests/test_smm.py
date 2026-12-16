@@ -3326,7 +3326,7 @@ class TestDailyRunner:
         from smm.daily_runner import run_daily
 
         report = run_daily(seed=42, out_dir=tmp_path / "daily")
-        assert len(report.files_created) >= 59
+        assert len(report.files_created) >= 65
         for f in report.files_created:
             assert Path(f).exists()
         basenames = [Path(f).name for f in report.files_created]
@@ -3382,6 +3382,12 @@ class TestDailyRunner:
             "performance_benchmark.json",
             "onboarding_flow.json",
             "testimonial_collector.json",
+            "upsell_engine.json",
+            "funnel_automation.json",
+            "pricing_calculator.json",
+            "email_analytics.json",
+            "media_library.json",
+            "localization.json",
             "daily_report.html",
             "daily_summary.txt",
             "daily_report.json",
@@ -3455,6 +3461,12 @@ class TestDailyRunner:
         assert report.benchmark_items > 0
         assert report.onboarding_steps > 0
         assert report.testimonial_templates > 0
+        assert report.upsell_paths > 0
+        assert report.funnel_auto_items > 0
+        assert report.pricing_tiers > 0
+        assert report.email_analytics_items > 0
+        assert report.media_specs > 0
+        assert report.localization_entries > 0
 
     def test_daily_no_publish_by_default(self, tmp_path: Path) -> None:
         from smm.daily_runner import run_daily
