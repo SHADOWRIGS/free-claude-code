@@ -81,6 +81,12 @@ class DailyReport:
     email_analytics_items: int = 0
     media_specs: int = 0
     localization_entries: int = 0
+    affiliate_items: int = 0
+    analytics_report_items: int = 0
+    approval_stages: int = 0
+    notification_rules: int = 0
+    bot_config_items: int = 0
+    calendar_gen_items: int = 0
 
     def summary_text(self) -> str:
         lines = [
@@ -168,6 +174,18 @@ class DailyReport:
             lines.append(f"    Медиа-библиотека: {self.media_specs} спецификаций")
         if self.localization_entries:
             lines.append(f"    Локализация: {self.localization_entries} записей")
+        if self.affiliate_items:
+            lines.append(f"    Партнёрский дашборд: {self.affiliate_items}")
+        if self.analytics_report_items:
+            lines.append(f"    Аналитические отчёты: {self.analytics_report_items}")
+        if self.approval_stages:
+            lines.append(f"    Согласование контента: {self.approval_stages} этапов")
+        if self.notification_rules:
+            lines.append(f"    Уведомления: {self.notification_rules} правил")
+        if self.bot_config_items:
+            lines.append(f"    Telegram-бот: {self.bot_config_items} элементов")
+        if self.calendar_gen_items:
+            lines.append(f"    Генератор календаря: {self.calendar_gen_items}")
 
         if self.tg_published or self.tg_failed:
             lines.append("\n  TELEGRAM:")
@@ -785,6 +803,61 @@ def run_daily(
     )
     l10n_path = export_localization_json(l10n, out_dir / "localization.json")
     report.files_created.append(str(l10n_path))
+
+    from smm.affiliate_dashboard import (
+        export_affiliate_json,
+        generate_affiliate_dashboard,
+    )
+    from smm.analytics_report_gen import (
+        export_report_gen_json,
+        generate_analytics_report_gen,
+    )
+    from smm.content_approval import export_approval_json, generate_approval_workflow
+    from smm.content_calendar_gen import (
+        export_calendar_gen_json,
+        generate_content_calendar_gen,
+    )
+    from smm.notification_system import (
+        export_notifications_json,
+        generate_notification_system,
+    )
+    from smm.telegram_bot_config import export_bot_config_json, generate_bot_config
+
+    ad = generate_affiliate_dashboard()
+    report.affiliate_items = len(ad.tiers) + len(ad.kpis) + len(ad.promo_materials)
+    ad_path = export_affiliate_json(ad, out_dir / "affiliate_dashboard.json")
+    report.files_created.append(str(ad_path))
+
+    ar = generate_analytics_report_gen()
+    report.analytics_report_items = (
+        len(ar.sections) + len(ar.metric_definitions) + len(ar.chart_specs)
+    )
+    ar_path = export_report_gen_json(ar, out_dir / "analytics_report_gen.json")
+    report.files_created.append(str(ar_path))
+
+    wf = generate_approval_workflow()
+    report.approval_stages = len(wf.stages) + len(wf.roles) + len(wf.checklists)
+    wf_path = export_approval_json(wf, out_dir / "content_approval.json")
+    report.files_created.append(str(wf_path))
+
+    ns = generate_notification_system()
+    report.notification_rules = (
+        len(ns.alert_rules) + len(ns.channels) + len(ns.milestones)
+    )
+    ns_path = export_notifications_json(ns, out_dir / "notification_system.json")
+    report.files_created.append(str(ns_path))
+
+    bc = generate_bot_config()
+    report.bot_config_items = len(bc.commands) + len(bc.faq_items)
+    bc_path = export_bot_config_json(bc, out_dir / "telegram_bot_config.json")
+    report.files_created.append(str(bc_path))
+
+    cg = generate_content_calendar_gen()
+    report.calendar_gen_items = (
+        len(cg.daily_slots) + len(cg.rotation_rules) + len(cg.pillar_weights)
+    )
+    cg_path = export_calendar_gen_json(cg, out_dir / "content_calendar_gen.json")
+    report.files_created.append(str(cg_path))
 
     from smm.daily_report_html import export_daily_report_html
 

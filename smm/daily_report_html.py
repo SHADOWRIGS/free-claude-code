@@ -241,6 +241,15 @@ td {{ padding:8px; border-bottom:1px solid var(--border); font-size:.9rem }}
   <div class="card"><h2>Локализация</h2><div class="big">{report.localization_entries}</div><div class="label">записей</div></div>
 </div>
 
+<div class="grid" style="margin-bottom:24px">
+  <div class="card"><h2>Партнёры (дашборд)</h2><div class="big">{report.affiliate_items}</div><div class="label">элементов</div></div>
+  <div class="card"><h2>Аналитика</h2><div class="big">{report.analytics_report_items}</div><div class="label">отчётных секций</div></div>
+  <div class="card"><h2>Согласование</h2><div class="big">{report.approval_stages}</div><div class="label">этапов</div></div>
+  <div class="card"><h2>Уведомления</h2><div class="big">{report.notification_rules}</div><div class="label">правил</div></div>
+  <div class="card"><h2>TG-бот</h2><div class="big">{report.bot_config_items}</div><div class="label">элементов</div></div>
+  <div class="card"><h2>Календарь-генератор</h2><div class="big">{report.calendar_gen_items}</div><div class="label">настроек</div></div>
+</div>
+
 <div class="files">
 <h2>Созданные файлы ({len(report.files_created)})</h2>
 <ul>{files_list}</ul>
