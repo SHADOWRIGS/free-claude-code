@@ -2767,6 +2767,15 @@ class TestContentScoring:
         )
         assert score <= 30
 
+    def test_all_pillar_topics_have_hook_score(self) -> None:
+        from smm.content_scoring import _hook_score
+
+        for pillar in PILLARS:
+            for topic in pillar.topics:
+                assert _hook_score(topic) > 0, (
+                    f"Topic '{topic}' in '{pillar.name}' has zero hook score"
+                )
+
     def test_export_json(self, tmp_path: Path) -> None:
         from smm.content_scoring import export_scores_json, generate_scored_batch
 

@@ -2553,7 +2553,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_daily.add_argument(
         "--publish",
         action="store_true",
-        help="Publish Telegram posts (requires TG_BOT_TOKEN and TG_CHANNEL_ID)",
+        help="Auto-publish to Telegram and VK (requires API tokens in env vars)",
     )
 
     sub.add_parser("setup-status", help="Check SMM setup readiness")
