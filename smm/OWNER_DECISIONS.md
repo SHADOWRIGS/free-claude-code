@@ -163,7 +163,7 @@
 | Quickstart (одна команда — полный пакет + инструкции) | Готово | `smm/quickstart.py` |
 | Инлайн-ссылки для TG/VK (вместо «ссылка в био») | Готово | `smm/ready_posts.py` |
 | Валидатор пайплайна (check-pipeline) | Готово | `smm/validate.py` |
-| Тесты | 1930 passed | `tests/test_smm.py` |
+| Тесты | 1936 passed | `tests/test_smm.py` |
 | Платформы VK + Telegram (все модули: генерация, аналитика, A/B, ROI) | Готово | Все `smm/*.py` модули |
 | Централизованная конфигурация (smm.toml) | Готово | `smm/site_config.py` |
 | Гайд по ежедневной публикации (Markdown) | Готово | `smm/posting_guide.py` |

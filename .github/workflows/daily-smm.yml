@@ -7,13 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: "Publish to Telegram"
+        description: "Publish to Telegram and VK"
         type: boolean
         default: true
-      days:
-        description: "Days of content to generate"
-        type: number
-        default: 1
 
 concurrency:
   group: daily-smm
@@ -42,29 +38,13 @@ jobs:
           enable-cache: true
           cache-python: true
 
-      - name: Generate daily content
+      - name: Run daily pipeline
         run: |
-          DAYS="${{ inputs.days || '1' }}"
-          uv run python -m smm batch --days "$DAYS" --all-platforms --format all
-
-      - name: Publish to Telegram
-        if: >-
-          (github.event_name == 'schedule' || inputs.publish)
-          && env.TG_BOT_TOKEN != ''
-          && env.TG_CHANNEL_ID != ''
-        run: uv run python -m smm tg-publish --delay 3
-
-      - name: Publish to VK
-        if: >-
-          (github.event_name == 'schedule' || inputs.publish)
-          && env.VK_ACCESS_TOKEN != ''
-          && env.VK_OWNER_ID != ''
-        run: uv run python -m smm vk-publish --delay 3
-
-      - name: Daily report
-        run: uv run python -m smm daily
-        env:
-          PUBLISH: "0"
+          PUBLISH_FLAG=""
+          if [[ "${{ github.event_name }}" == "schedule" ]] || [[ "${{ inputs.publish }}" == "true" ]]; then
+            PUBLISH_FLAG="--publish"
+          fi
+          uv run python -m smm daily $PUBLISH_FLAG
 
       - name: Upload output
         if: always()
