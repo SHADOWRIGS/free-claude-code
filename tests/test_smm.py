@@ -7002,3 +7002,54 @@ class TestSetupStatus:
         status = check_setup()
         for item in status.configured:
             assert item.status == "ok"
+
+
+class TestTofuFunnelRouting:
+    """TOFU posts should link to free samples for better conversion."""
+
+    def test_free_sample_urls_map(self) -> None:
+        from smm.site_config import SiteConfig
+
+        cfg = SiteConfig()
+        free = cfg.free_sample_urls()
+        assert "Курс Blue Team / Defensive Security" in free
+        assert "Курс Machine Learning & AI" in free
+        assert "cyber-shield-free" in free["Курс Blue Team / Defensive Security"]
+        assert "classic-ml-sample" in free["Курс Machine Learning & AI"]
+
+    def test_free_sample_urls_excludes_no_free(self) -> None:
+        from smm.site_config import SiteConfig
+
+        cfg = SiteConfig()
+        free = cfg.free_sample_urls()
+        assert "Курс Cyber Security & Ethical Hacking" not in free
+        assert "Курс Red Team / Offensive Security" not in free
+
+    def test_tofu_posts_get_free_urls(self) -> None:
+        from smm.content_pipeline import run_pipeline
+
+        result = run_pipeline(days=1, seed=42)
+        tofu = [e for e in result.posts if e.funnel_stage == "tofu"]
+        assert tofu, "Expected at least one TOFU post"
+        for ep in tofu:
+            if "Blue Team" in ep.post.pillar or "Machine Learning" in ep.post.pillar:
+                assert "_free" in ep.post.referral_url
+                assert "gumroad.com" in ep.post.referral_url
+
+    def test_bofu_posts_keep_paid_urls(self) -> None:
+        from smm.content_pipeline import run_pipeline
+
+        result = run_pipeline(days=1, seed=42)
+        bofu = [e for e in result.posts if e.funnel_stage == "bofu"]
+        assert bofu, "Expected at least one BOFU post"
+        for ep in bofu:
+            if ep.post.referral_url:
+                assert "_free" not in ep.post.referral_url
+
+    def test_pipeline_stage_distribution(self) -> None:
+        from smm.content_pipeline import run_pipeline
+
+        result = run_pipeline(days=1, seed=42)
+        assert "tofu" in result.by_stage
+        assert "mofu" in result.by_stage
+        assert "bofu" in result.by_stage

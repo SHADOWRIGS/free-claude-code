@@ -95,6 +95,17 @@ class SiteConfig:
     def all_base_urls(self) -> dict[str, str]:
         return {**self.courses.by_pillar_label(), **self.referral.by_pillar_label()}
 
+    def free_sample_urls(self) -> dict[str, str]:
+        """Map referral_label → free sample URL for pillars that have one."""
+        mapping: dict[str, str] = {}
+        samples = self.courses.free_samples()
+        for label in self.courses.by_pillar_label():
+            for short_name, free_url in samples.items():
+                if short_name in label and free_url:
+                    mapping[label] = free_url
+                    break
+        return mapping
+
 
 def _load_toml(path: Path) -> dict[str, object]:
     if not path.is_file():
