@@ -2813,7 +2813,7 @@ class TestCTALibrary:
         from smm.cta_library import generate_ctas
 
         ctas = generate_ctas()
-        assert len(ctas) == 24
+        assert len(ctas) == 40
 
     def test_filter_by_stage(self) -> None:
         from smm.cta_library import generate_ctas
@@ -2828,6 +2828,34 @@ class TestCTALibrary:
         ig = generate_ctas(platform="instagram")
         assert all(c.platform == "instagram" for c in ig)
         assert len(ig) == 8
+
+    def test_vk_ctas_all_stages(self) -> None:
+        from smm.cta_library import generate_ctas
+
+        vk = generate_ctas(platform="vk")
+        assert len(vk) == 8
+        stages = {c.stage for c in vk}
+        assert stages == {"tofu", "mofu", "bofu"}
+
+    def test_telegram_ctas_all_stages(self) -> None:
+        from smm.cta_library import generate_ctas
+
+        tg = generate_ctas(platform="telegram")
+        assert len(tg) == 8
+        stages = {c.stage for c in tg}
+        assert stages == {"tofu", "mofu", "bofu"}
+
+    def test_pick_cta_vk_no_fallback(self) -> None:
+        from smm.cta_library import pick_cta
+
+        cta = pick_cta(stage="mofu", platform="vk", seed=42)
+        assert cta.platform == "vk"
+
+    def test_pick_cta_telegram_no_fallback(self) -> None:
+        from smm.cta_library import pick_cta
+
+        cta = pick_cta(stage="mofu", platform="telegram", seed=42)
+        assert cta.platform == "telegram"
 
     def test_filter_by_action(self) -> None:
         from smm.cta_library import generate_ctas
@@ -2866,7 +2894,7 @@ class TestCTALibrary:
         ctas = generate_ctas()
         p = export_ctas_json(ctas, tmp_path / "ctas.json")
         data = json.loads(p.read_text(encoding="utf-8"))
-        assert len(data) == 24
+        assert len(data) == 40
         assert data[0]["stage"] == "tofu"
 
     def test_export_txt(self, tmp_path: Path) -> None:
@@ -2882,7 +2910,7 @@ class TestCTALibrary:
 
         ctas = generate_ctas()
         summary = cta_summary(ctas)
-        assert "24 вариантов" in summary
+        assert "40 вариантов" in summary
         assert "По этапам воронки" in summary
 
 
