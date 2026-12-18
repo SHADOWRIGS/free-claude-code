@@ -6,14 +6,16 @@
 
 ## Высокий приоритет
 
-1. **Реальные URL курсов** — РЕШЕНО АВТОНОМНО
-   - Временные лендинги генерируются системой (`uv run -m smm.cli landing`)
-   - Placeholder-ы оставлены до получения домена/хостинга:
-     - `https://shadowrigs.com/courses/cybersecurity`
-     - `https://shadowrigs.com/courses/blue-team`
-     - `https://shadowrigs.com/courses/red-team`
-     - `https://shadowrigs.com/courses/machine-learning`
-   - **НУЖНО ОТ ВЛАДЕЛЬЦА**: домен и хостинг (или Tilda/GetCourse аккаунт)
+1. **Реальные URL курсов** — РЕШЕНО (Gumroad)
+   - Подключены реальные продукты из Gumroad-магазина:
+     - Cyber Security → Bug Bounty Hunter PRO ($49) `shadowrigs.gumroad.com/l/bugbounty-pro`
+     - Blue Team → Кибер-Щит: 100 модулей ($49) `shadowrigs.gumroad.com/l/cyber-shield-100`
+     - Red Team → Bug Bounty Hunter PRO ($49) `shadowrigs.gumroad.com/l/bugbounty-pro`
+     - Machine Learning → Классический ML ($59) `shadowrigs.gumroad.com/l/classic-ml`
+   - Бесплатные лид-магниты:
+     - Blue Team free → 5 модулей `shadowrigs.gumroad.com/l/cyber-shield-free`
+     - ML free → 2 урока `shadowrigs.gumroad.com/l/classic-ml-sample`
+   - **СТАТУС**: URL интегрированы в пайплайн, посты ведут на реальные продукты
 
 2. **Реальные реферальные ссылки AliExpress** — РЕШЕНО АВТОНОМНО
    - Рекомендация: зарегистрироваться в AE Platform (партнёрка AliExpress, обновлена май 2026)
@@ -70,7 +72,7 @@
 | 3 | Создать Telegram-канал + бота через BotFather | КРИТИЧЕСКАЯ | 15 мин |
 | 4 | Создать группу/сообщество ВКонтакте | ВЫСОКАЯ | 10 мин |
 | 5 | Зарегистрироваться в AE Platform (партнёрка AliExpress) | ВЫСОКАЯ | 20 мин |
-| 6 | Получить домен shadowrigs.com (если нет) | СРЕДНЯЯ | 30 мин |
+| 6 | ~~Получить домен~~ — РЕШЕНО: Gumroad (shadowrigs.gumroad.com) | ~~СРЕДНЯЯ~~ | ГОТОВО |
 | 7 | Получить API-ключ для AI-генерации | СРЕДНЯЯ | 5 мин |
 
 ## Статус реализации
@@ -163,7 +165,7 @@
 | Quickstart (одна команда — полный пакет + инструкции) | Готово | `smm/quickstart.py` |
 | Инлайн-ссылки для TG/VK (вместо «ссылка в био») | Готово | `smm/ready_posts.py` |
 | Валидатор пайплайна (check-pipeline) | Готово | `smm/validate.py` |
-| Тесты | 1936 passed | `tests/test_smm.py` |
+| Тесты | 1937 passed | `tests/test_smm.py` |
 | Платформы VK + Telegram (все модули: генерация, аналитика, A/B, ROI) | Готово | Все `smm/*.py` модули |
 | Централизованная конфигурация (smm.toml) | Готово | `smm/site_config.py` |
 | Гайд по ежедневной публикации (Markdown) | Готово | `smm/posting_guide.py` |
