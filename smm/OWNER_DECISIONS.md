@@ -114,7 +114,7 @@
 | Кросс-промо (перегонка трафика между платформами) | Готово | `smm/cross_promo.py` |
 | Email-последовательности (welcome, nurture, abandon, upsell) | Готово | `smm/email_sequences.py` |
 | Скоринг контента (приоритизация 0-100) | Готово | `smm/content_scoring.py` |
-| Библиотека CTA (TOFU/MOFU/BOFU, 24 варианта) | Готово | `smm/cta_library.py` |
+| Библиотека CTA (TOFU/MOFU/BOFU, 40 вариантов, вкл. VK/TG) | Готово | `smm/cta_library.py` |
 | Аналитика реферальных кампаний (UTM, ROAS) | Готово | `smm/referral_analytics.py` |
 | A/B тестирование тем (125 пар, сплит-тесты, 5 платформ) | Готово | `smm/topic_ab_test.py` |
 | Профили целевой аудитории (5 персон) | Готово | `smm/audience_personas.py` |
@@ -165,10 +165,11 @@
 | Quickstart (одна команда — полный пакет + инструкции) | Готово | `smm/quickstart.py` |
 | Инлайн-ссылки для TG/VK (вместо «ссылка в био») | Готово | `smm/ready_posts.py` |
 | Валидатор пайплайна (check-pipeline) | Готово | `smm/validate.py` |
-| Тесты | 1946 passed | `tests/test_smm.py` |
+| Тесты | 1946 пройдено | `tests/test_smm.py` |
 | Платформы VK + Telegram (все модули: генерация, аналитика, A/B, ROI) | Готово | Все `smm/*.py` модули |
 | Централизованная конфигурация (smm.toml) | Готово | `smm/site_config.py` |
 | Гайд по ежедневной публикации (Markdown) | Готово | `smm/posting_guide.py` |
+| TOFU-маршрутизация (бесплатные образцы для верха воронки) | Готово | `smm/post_generator.py` |
 | VK-публикатор (API) | Готово | `smm/vk_publisher.py` |
 | GitHub Actions (ежедневный пайплайн) | Готово | `.github/workflows/daily-smm.yml` |
 | Интеграция постинга (API) | Ожидает | — |
