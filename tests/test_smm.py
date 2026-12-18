@@ -6852,7 +6852,9 @@ class TestSiteConfig:
         p.write_text('[courses]\ncybersecurity = "https://example.com/cyber"\n')
         cfg = load_config(p)
         assert cfg.courses.cybersecurity == "https://example.com/cyber"
-        assert cfg.courses.blue_team == "https://shadowrigs.gumroad.com/l/cyber-shield-100"
+        assert (
+            cfg.courses.blue_team == "https://shadowrigs.gumroad.com/l/cyber-shield-100"
+        )
 
     def test_all_base_urls_includes_referral(self) -> None:
         from smm.site_config import SiteConfig
