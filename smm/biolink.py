@@ -70,6 +70,18 @@ def _default_links() -> list[BioLink]:
             category="course",
         ),
         BioLink(
+            label="Blue Team — бесплатный образец (5 модулей)",
+            url=cfg.courses.blue_team_free,
+            emoji="",
+            category="free",
+        ),
+        BioLink(
+            label="ML — бесплатный образец (2 урока)",
+            url=cfg.courses.ml_free,
+            emoji="",
+            category="free",
+        ),
+        BioLink(
             label="Гаджеты для хакера — AliExpress",
             url=cfg.referral.gadgets,
             emoji="",

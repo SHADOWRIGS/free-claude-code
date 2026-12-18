@@ -80,12 +80,12 @@ uv run -m smm.cli analytics-dash --output smm_data/dashboard.json
 
 | Направление | Курс | Ссылка |
 |---|---|---|
-| Cyber Security & Ethical Hacking | Основной курс | `shadowrigs.com/courses/cybersecurity` |
-| Blue Team / Defensive Security | Защитный курс | `shadowrigs.com/courses/blue-team` |
-| Red Team / Offensive Security | Наступательный курс | `shadowrigs.com/courses/red-team` |
-| Machine Learning & AI | ML-курс | `shadowrigs.com/courses/machine-learning` |
+| Cyber Security & Ethical Hacking | Bug Bounty Hunter PRO ($49) | `shadowrigs.gumroad.com/l/bugbounty-pro` |
+| Blue Team / Defensive Security | Кибер-Щит: 100 модулей ($49) | `shadowrigs.gumroad.com/l/cyber-shield-100` |
+| Red Team / Offensive Security | Bug Bounty Hunter PRO ($49) | `shadowrigs.gumroad.com/l/bugbounty-pro` |
+| Machine Learning & AI | Классический ML ($59) | `shadowrigs.gumroad.com/l/classic-ml` |
 
-> **Нужно решение:** заменить placeholder-ссылки на реальные URL лендингов курсов.
+> Курсы размещены на Gumroad: `shadowrigs.gumroad.com`
 
 ## Продвижение реферального канала (AliExpress)
 
