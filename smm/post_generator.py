@@ -124,21 +124,37 @@ def _pick_hashtags(pillar: ContentPillar, platform: Platform) -> list[str]:
     return [f"#{h}" for h in combined[:max_tags]]
 
 
-def _referral_url(pillar: ContentPillar, platform: Platform) -> str:
+_FUNNEL_STAGES = ("tofu", "mofu", "bofu")
+
+
+def _referral_url(
+    pillar: ContentPillar, platform: Platform, funnel_stage: str = ""
+) -> str:
     from urllib.parse import urlencode
 
     from smm.site_config import get_config
 
-    base_urls = get_config().all_base_urls()
+    cfg = get_config()
+    base_urls = cfg.all_base_urls()
     base = base_urls.get(pillar.referral_label, "")
     if not base:
         return ""
+
+    free_urls = cfg.free_sample_urls()
+    if funnel_stage == "tofu" and pillar.referral_label in free_urls:
+        base = free_urls[pillar.referral_label]
+
     slug = pillar.name.lower().replace(" ", "-").replace("/", "-").replace("&", "and")
     yyyymm = date.today().strftime("%Y%m")
+    suffix = (
+        "_free"
+        if funnel_stage == "tofu" and base != base_urls.get(pillar.referral_label)
+        else ""
+    )
     params = {
         "utm_source": platform.value,
         "utm_medium": "social",
-        "utm_campaign": f"{slug}_{yyyymm}",
+        "utm_campaign": f"{slug}_{yyyymm}{suffix}",
     }
     return f"{base}?{urlencode(params)}"
 
@@ -188,7 +204,8 @@ def generate_week_plan(
                 body = _build_body(topic_text, pillar, platform)
                 cta = _pick_cta(pillar)
                 hashtags = _pick_hashtags(pillar, platform)
-                ref_url = _referral_url(pillar, platform)
+                stage = _FUNNEL_STAGES[len(slots) % 3]
+                ref_url = _referral_url(pillar, platform, funnel_stage=stage)
 
                 slots.append(
                     PostSlot(

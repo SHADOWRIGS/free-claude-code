@@ -14,17 +14,15 @@ This is the "one command to rule them all" for weekly content prep.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
-from urllib.parse import urlencode
 
 from smm.content_pillars import PILLARS
 from smm.content_scoring import score_post
 from smm.cta_library import pick_cta
 from smm.platforms import Platform
 from smm.ready_posts import ReadyPost, generate_ready_posts
-from smm.site_config import get_config
 from smm.social_proof import generate_testimonials
 
 
@@ -51,27 +49,6 @@ class PipelineResult:
 
 
 STAGE_CYCLE = ("tofu", "mofu", "bofu")
-
-
-def _tofu_referral_url(post: ReadyPost) -> str:
-    """Build a free-sample URL for TOFU posts when one exists."""
-    free_urls = get_config().free_sample_urls()
-    for label, free_url in free_urls.items():
-        if label == post.pillar or label.endswith(post.pillar):
-            slug = (
-                post.pillar.lower()
-                .replace(" ", "-")
-                .replace("/", "-")
-                .replace("&", "and")
-            )
-            yyyymm = date.today().strftime("%Y%m")
-            params = {
-                "utm_source": post.platform,
-                "utm_medium": "social",
-                "utm_campaign": f"{slug}_{yyyymm}_free",
-            }
-            return f"{free_url}?{urlencode(params)}"
-    return ""
 
 
 def _pillar_for_post(post: ReadyPost) -> str:
@@ -107,20 +84,14 @@ def run_pipeline(
         stage = STAGE_CYCLE[i % 3]
         cta = pick_cta(stage=stage, platform=post.platform, seed=(seed or 0) + i)
 
-        effective_post = post
-        if stage == "tofu":
-            free_url = _tofu_referral_url(post)
-            if free_url:
-                effective_post = replace(post, referral_url=free_url)
-
-        pillar_name = _pillar_for_post(effective_post)
+        pillar_name = _pillar_for_post(post)
         t_pool = testimonials_by_pillar.get(pillar_name, [])
         t_idx = i % len(t_pool) if t_pool else 0
         t_name, t_quote = t_pool[t_idx] if t_pool else ("", "")
 
         enriched.append(
             EnrichedPost(
-                post=effective_post,
+                post=post,
                 score=score_val,
                 cta_short=cta.short_text,
                 cta_long=cta.long_text,
