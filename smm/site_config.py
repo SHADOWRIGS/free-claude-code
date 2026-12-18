@@ -12,10 +12,10 @@ TOML structure (all sections optional — omit to keep defaults)::
     telegram_contact = "https://t.me/shadowrigs"
 
     [courses]
-    cybersecurity = "https://shadowrigs.com/courses/cybersecurity"
-    blue_team = "https://shadowrigs.com/courses/blue-team"
-    red_team = "https://shadowrigs.com/courses/red-team"
-    machine_learning = "https://shadowrigs.com/courses/machine-learning"
+    cybersecurity = "https://shadowrigs.gumroad.com/l/bugbounty-pro"
+    blue_team = "https://shadowrigs.gumroad.com/l/cyber-shield-100"
+    red_team = "https://shadowrigs.gumroad.com/l/bugbounty-pro"
+    machine_learning = "https://shadowrigs.gumroad.com/l/classic-ml"
 
     [referral]
     gadgets = "https://aliexpress.com/store/shadowrigs"
@@ -40,10 +40,12 @@ from pathlib import Path
 
 @dataclass(frozen=True)
 class CourseURLs:
-    cybersecurity: str = "https://shadowrigs.com/courses/cybersecurity"
-    blue_team: str = "https://shadowrigs.com/courses/blue-team"
-    red_team: str = "https://shadowrigs.com/courses/red-team"
-    machine_learning: str = "https://shadowrigs.com/courses/machine-learning"
+    cybersecurity: str = "https://shadowrigs.gumroad.com/l/bugbounty-pro"
+    blue_team: str = "https://shadowrigs.gumroad.com/l/cyber-shield-100"
+    red_team: str = "https://shadowrigs.gumroad.com/l/bugbounty-pro"
+    machine_learning: str = "https://shadowrigs.gumroad.com/l/classic-ml"
+    blue_team_free: str = "https://shadowrigs.gumroad.com/l/cyber-shield-free"
+    ml_free: str = "https://shadowrigs.gumroad.com/l/classic-ml-sample"
 
     def by_pillar_label(self) -> dict[str, str]:
         return {
@@ -51,6 +53,12 @@ class CourseURLs:
             "Курс Blue Team / Defensive Security": self.blue_team,
             "Курс Red Team / Offensive Security": self.red_team,
             "Курс Machine Learning & AI": self.machine_learning,
+        }
+
+    def free_samples(self) -> dict[str, str]:
+        return {
+            "Blue Team / Defensive Security": self.blue_team_free,
+            "Machine Learning & AI": self.ml_free,
         }
 
 

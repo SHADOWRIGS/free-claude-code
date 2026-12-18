@@ -16,13 +16,16 @@ support_email = "support@shadowrigs.com"
 telegram_contact = "https://t.me/YOUR_USERNAME"
 
 
-# --- Course Landing Pages ---
-# Replace with your actual course URLs (Udemy, Stepik, your own site, etc.)
+# --- Course Landing Pages (Gumroad) ---
+# Already configured with your Gumroad products.
+# Change only if you move courses to a different platform.
 [courses]
-cybersecurity = "https://YOUR_PLATFORM/courses/cybersecurity"
-blue_team = "https://YOUR_PLATFORM/courses/blue-team"
-red_team = "https://YOUR_PLATFORM/courses/red-team"
-machine_learning = "https://YOUR_PLATFORM/courses/machine-learning"
+cybersecurity = "https://shadowrigs.gumroad.com/l/bugbounty-pro"
+blue_team = "https://shadowrigs.gumroad.com/l/cyber-shield-100"
+red_team = "https://shadowrigs.gumroad.com/l/bugbounty-pro"
+machine_learning = "https://shadowrigs.gumroad.com/l/classic-ml"
+blue_team_free = "https://shadowrigs.gumroad.com/l/cyber-shield-free"
+ml_free = "https://shadowrigs.gumroad.com/l/classic-ml-sample"
 
 
 # --- AliExpress Referral Links ---
